@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"regexp"
+	"sync"
 	"time"
 
 	"spurt-cms/models"
@@ -707,10 +708,8 @@ func AllEntryList(tenatid string, webid int) ([]chn.Tblchannelentries, error) {
 	var entries []chn.Tblchannelentries
 
 	for _, val := range menulist {
-
-		if val.ParentId != 0 {
-
-			entries, _, _, _ = ChannelConfigWP.ChannelEntriesList(chn.Entries{ChannelId: val.TypeId, Status: "Published"}, tenatid)
+		if val.TypeId != 0 {
+			entries, _, _, _ = ChannelConfigWP.ChannelEntriesList(chn.Entries{ChannelId: val.TypeId, Status: "Published", Limit: 100, Offset: 0}, tenatid)
 
 			for i := range entries {
 
@@ -720,15 +719,20 @@ func AllEntryList(tenatid string, webid int) ([]chn.Tblchannelentries, error) {
 					entries[i].ProfileImagePath = "/image-resize?name=" + entries[i].ProfileImagePath
 				}
 				categoryid, _ := strconv.Atoi(entries[i].CategoriesId)
-				categorydetails, _ := CategoryConfig.GetSubCategoryDetails(categoryid, tenatid)
+
+				var categorydetails categories.TblCategories
+				if categoryid != 0 {
+					categorydetails, _ = CategoryConfig.GetSubCategoryDetails(categoryid, tenatid)
+				}
 				entries[i].CategoryGroup = categorydetails.CategoryName
 				entries[i].Description = StripHTML(entries[i].Description)
 
 			}
 		}
-	}
 
+	}
 	return entries, nil
+
 }
 
 func CategoryDetailsPage(c *gin.Context) {
@@ -1000,10 +1004,32 @@ func LoadPages(c *gin.Context) {
 	template_name := strings.ToLower(templatedetails.TemplateName)
 	template_name = strings.ReplaceAll(template_name, " ", "_")
 
-	newmenulist, merr := MenuConfig.GetmenusByTenantId(website.Id, User.TenantId)
-	if merr != nil {
-		fmt.Println(merr)
-	}
+	var newmenulist []menu.TblMenus
+	var widgetlist []menu.TblWidgets
+	var widgetErr, menuErr error
+	var wg sync.WaitGroup
+	wg.Add(2)
+
+
+
+	go func() {
+		defer wg.Done()
+		newmenulist, menuErr = MenuConfig.GetmenusByTenantId(website.Id, User.TenantId)
+		if menuErr != nil {
+			fmt.Println(menuErr)
+		}
+	}()
+
+		profile, member_details, ProfileName := GetProfileName(c, User.TenantId)
+
+	go func() {
+		defer wg.Done()
+		widgetlist, widgetErr = MenuConfig.FetchWidgetList(menu.WidgetInput{TenantId: User.TenantId, WebsiteId: website.Id, Profile: profile, MemberRoleId: member_details.MemberGroupId, GetAdditionalFields: true})
+		if widgetErr != nil {
+			fmt.Println(widgetErr)
+		}
+	}()
+	wg.Wait()
 
 	for i := range newmenulist {
 		newmenulist[i].Description = StripHTML(newmenulist[i].Description)
@@ -1090,7 +1116,7 @@ func LoadPages(c *gin.Context) {
 
 	memberid := c.GetInt("member_id")
 
-	profile, member_details, ProfileName := GetProfileName(c, User.TenantId)
+	// profile, member_details, ProfileName := GetProfileName(c, User.TenantId)
 
 	var member models.TblMembers
 
@@ -1109,6 +1135,33 @@ func LoadPages(c *gin.Context) {
 	websitemenu, _ := c.Cookie("websitemenu")
 	if websitemenu == "" {
 		websitemenu = "false"
+	}
+
+	var newwidgetlist []menu.TblWidgets
+
+	for _, val := range widgetlist {
+
+		for i := range val.EntriesData {
+			for fi := range val.EntriesData[i].Fields {
+				field := val.EntriesData[i].Fields[fi]
+
+				if field.FieldTypeId == 19 &&
+					field.FieldValue.FieldValue != "" {
+
+					field.FieldValue.FieldEditorContent =
+						template.HTML(field.FieldValue.FieldValue)
+
+					val.EntriesData[i].Fields[fi] = field
+				}
+			}
+			val.EntriesData[i].Slug = "/channel/" + val.EntriesData[i].ChannelName + "/" + val.EntriesData[i].Slug
+			plainText := StripHTML(val.EntriesData[i].Description)
+			val.EntriesData[i].Description = plainText
+		}
+		for i := range val.PageData {
+			val.PageData[i].HtmlDescription = template.HTML(val.PageData[i].PageDescription)
+		}
+		newwidgetlist = append(newwidgetlist, val)
 	}
 
 	var tmpl *template.Template
@@ -1143,5 +1196,5 @@ func LoadPages(c *gin.Context) {
 
 	reCAPTCHA_SITE_KEY := os.Getenv("reCAPTCHA_SITE_KEY")
 	// ======
-	RenderTemplate(c, tmpl, pagepath, gin.H{"PageDescription": content, "pagelist": pagelist, "seodetail": seodetail, "searchlist": entrylist, "menulist": newmenulist, "template_name": template_name, "settingsdetail": settingsdetail, "memberdet": memberdet, "profile": profile, "memberprofile": member_details, "profilename": ProfileName, "ProfileImagePath": member.ProfileImagePath, "websitemenu": websitemenu, "CountryList": CountryList, "CAPTCHASITEKEY": reCAPTCHA_SITE_KEY, "csrf": csrf.GetToken(c), "ChannelName": pagedetails.Name})
+	RenderTemplate(c, tmpl, pagepath, gin.H{"PageDescription": content, "pagelist": pagelist, "seodetail": seodetail, "searchlist": entrylist, "menulist": newmenulist, "template_name": template_name, "settingsdetail": settingsdetail, "memberdet": memberdet, "profile": profile, "memberprofile": member_details, "profilename": ProfileName, "ProfileImagePath": member.ProfileImagePath, "websitemenu": websitemenu, "CountryList": CountryList, "CAPTCHASITEKEY": reCAPTCHA_SITE_KEY, "csrf": csrf.GetToken(c), "ChannelName": pagedetails.Name ,"widgetlist": newwidgetlist})
 }

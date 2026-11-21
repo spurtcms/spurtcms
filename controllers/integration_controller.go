@@ -17,97 +17,97 @@ import (
 	"gorm.io/datatypes"
 )
 
-func MasterIntegrationList(c *gin.Context) {
-	var (
-		limitVal int
-		offset   int
-	)
+// func MasterIntegrationList(c *gin.Context) {
+// 	var (
+// 		limitVal int
+// 		offset   int
+// 	)
 
-	// Pagination
-	limit := c.Query("limit")
-	pageNo, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-	if limit == "" {
-		limitVal = Limit
-	} else {
-		limitVal, _ = strconv.Atoi(limit)
-	}
-	if pageNo > 0 {
-		offset = (pageNo - 1) * limitVal
-	}
+// 	// Pagination
+// 	limit := c.Query("limit")
+// 	pageNo, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+// 	if limit == "" {
+// 		limitVal = Limit
+// 	} else {
+// 		limitVal, _ = strconv.Atoi(limit)
+// 	}
+// 	if pageNo > 0 {
+// 		offset = (pageNo - 1) * limitVal
+// 	}
 
-	endURL := os.Getenv("MASTER_INTEGRATION_ENDPOINTURL")
-	if endURL == "" {
-		c.HTML(http.StatusInternalServerError, "error.html", gin.H{
-			"message": "MASTER_INTEGRATION_ENDPOINTURL not configured",
-		})
-		return
-	}
+// 	endURL := os.Getenv("MASTER_INTEGRATION_ENDPOINTURL")
+// 	if endURL == "" {
+// 		c.HTML(http.StatusInternalServerError, "error.html", gin.H{
+// 			"message": "MASTER_INTEGRATION_ENDPOINTURL not configured",
+// 		})
+// 		return
+// 	}
 
-	// Make GET request
-	req, err := http.NewRequest("GET", endURL, nil)
-	if err != nil {
-		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"message": err.Error()})
-		return
-	}
+// 	// Make GET request
+// 	req, err := http.NewRequest("GET", endURL, nil)
+// 	if err != nil {
+// 		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"message": err.Error()})
+// 		return
+// 	}
 
-	query := req.URL.Query()
-	query.Add("limit", strconv.Itoa(limitVal))
-	query.Add("offset", strconv.Itoa(offset))
-	query.Add("page", strconv.Itoa(pageNo))
-	req.URL.RawQuery = query.Encode()
+// 	query := req.URL.Query()
+// 	query.Add("limit", strconv.Itoa(limitVal))
+// 	query.Add("offset", strconv.Itoa(offset))
+// 	query.Add("page", strconv.Itoa(pageNo))
+// 	req.URL.RawQuery = query.Encode()
 
-	req.Header.Set("Accept", "application/json")
+// 	req.Header.Set("Accept", "application/json")
 
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
+// 	client := &http.Client{Timeout: 10 * time.Second}
+// 	resp, err := client.Do(req)
 
-	_, tabName, _ := ModuleRouteName(c)
-	masterConnect := true
+// 	_, tabName, _ := ModuleRouteName(c)
+// 	masterConnect := true
 
-	var response MasterIntegrationResponse
+// 	var response MasterIntegrationResponse
 
-	if err != nil {
-		fmt.Println("❌ Connection error:", err)
-		masterConnect = false
-	} else {
-		defer resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			fmt.Println("❌ Invalid response:", resp.StatusCode)
-			masterConnect = false
-		} else {
-			bodyBytes, _ := io.ReadAll(resp.Body)
-			if err := json.Unmarshal(bodyBytes, &response); err != nil {
-				fmt.Println("❌ JSON decode error:", err)
-				fmt.Println("Response:", string(bodyBytes))
-				masterConnect = false
-			} else {
-				fmt.Printf("✅ Parsed %d integrations\n", len(response.IntegrationList))
-			}
-		}
-	}
+// 	if err != nil {
+// 		fmt.Println("❌ Connection error:", err)
+// 		masterConnect = false
+// 	} else {
+// 		defer resp.Body.Close()
+// 		if resp.StatusCode != http.StatusOK {
+// 			fmt.Println("❌ Invalid response:", resp.StatusCode)
+// 			masterConnect = false
+// 		} else {
+// 			bodyBytes, _ := io.ReadAll(resp.Body)
+// 			if err := json.Unmarshal(bodyBytes, &response); err != nil {
+// 				fmt.Println("❌ JSON decode error:", err)
+// 				fmt.Println("Response:", string(bodyBytes))
+// 				masterConnect = false
+// 			} else {
+// 				fmt.Printf("✅ Parsed %d integrations\n", len(response.IntegrationList))
+// 			}
+// 		}
+// 	}
 
-	if !masterConnect {
-		response = MasterIntegrationResponse{
-			BlockCount:      0,
-			IntegrationList: []models.IntegrationView{},
-		}
-	}
+// 	if !masterConnect {
+// 		response = MasterIntegrationResponse{
+// 			BlockCount:      0,
+// 			IntegrationList: []models.IntegrationView{},
+// 		}
+// 	}
 
-	translate, _ := TranslateHandler(c)
-	menu := NewMenuController(c)
+// 	translate, _ := TranslateHandler(c)
+// 	menu := NewMenuController(c)
 
-	// Render HTML
-	c.HTML(http.StatusOK, "masterintegration.html", gin.H{
-		"csrf":        csrf.GetToken(c),
-		"Menu":        menu,
-		"Count":       response.BlockCount,
-		"title":       "Integration",
-		"linktitle":   "Integration",
-		"translate":   translate,
-		"Tabmenu":     tabName,
-		"Integration": response.IntegrationList,
-	})
-}
+// 	// Render HTML
+// 	c.HTML(http.StatusOK, "masterintegration.html", gin.H{
+// 		"csrf":        csrf.GetToken(c),
+// 		"Menu":        menu,
+// 		"Count":       response.BlockCount,
+// 		"title":       "Integration",
+// 		"linktitle":   "Integration",
+// 		"translate":   translate,
+// 		"Tabmenu":     tabName,
+// 		"Integration": response.IntegrationList,
+// 	})
+// }
 
 // func MasterIntegrationList(c *gin.Context) {
 // 	var (
@@ -193,21 +193,18 @@ func PaymentIntgrationList(c *gin.Context) {
 	var viewData []models.IntegrationView
 
 	Integration, Total_Integration, _ := models.ListIntegration(TenantId, "")
-	for _, item := range Integration {
-		var wrapper struct {
-			Credentials models.Credentials `json:"credentials"`
-		}
 
-		if err := json.Unmarshal(item.Credentials, &wrapper); err != nil {
+	for _, item := range Integration {
+		var credentials models.Credentials
+
+		if err := json.Unmarshal(item.Credentials, &credentials); err != nil {
 			fmt.Println("❌ Unmarshal error:", err)
 			continue
 		}
 
-		stoarge := wrapper.Credentials
-
 		viewData = append(viewData, models.IntegrationView{
 			Id:              item.Id,
-			Credentials:     stoarge,
+			Credentials:     credentials,
 			IsActive:        item.IsActive,
 			IntegrationType: item.IntegrationType,
 		})

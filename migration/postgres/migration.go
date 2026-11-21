@@ -649,8 +649,11 @@ type TblTemplates struct {
 	SlugName         string    `gorm:"type:character varying"`
 }
 type TblBlocks struct {
-	Id               int       `gorm:"primaryKey;auto_increment;type:serial"`
-	Title            string    `gorm:"type:character varying"`
+	Id       int    `gorm:"primaryKey;auto_increment;type:serial"`
+	Title    string `gorm:"type:character varying"`
+	Domain   string `gorm:"type:character varying"`
+	BlockUrl string `gorm:"type:character varying"`
+
 	SlugName         string    `gorm:"type:character varying"`
 	ChannelSlugname  string    `gorm:"type:character varying"`
 	BlockDescription string    `gorm:"type:text"`
@@ -669,6 +672,7 @@ type TblBlocks struct {
 	DeletedBy        int       `gorm:"type:integer;DEFAULT:NULL"`
 	IsDeleted        int       `gorm:"type:integer;DEFAULT:0"`
 	ChannelId        int       `gorm:"type:character varying"`
+	TemplateName     string    `gorm:"type:character varying"`
 }
 
 type TblBlockTags struct {
@@ -1220,6 +1224,9 @@ type TblTemplatePages struct {
 	ParentId        int       `gorm:"type:integer"`
 	OrderIndex      int       `gorm:"type:integer"`
 	CloneCount      int       `gorm:"type:integer"`
+	StructureId     int       `gorm:"type:integer"`
+	GroupId         int       `gorm:"type:integer"`
+	
 }
 
 type TblWebsite struct {
@@ -1330,6 +1337,39 @@ type TblRouteSlugs struct {
 	ModifiedBy int       `gorm:"DEFAULT:NULL;type:integer"`
 }
 
+// Pages new table
+
+type TblStructure struct {
+	Id                   int       `gorm:"primaryKey;auto_increment;type:serial"`
+	StructureName        string    `gorm:"type:character varying"`
+	StructureSlug        string    `gorm:"type:character varying"`
+	StructureDescription string    `gorm:"type:character varying"`
+	TenantId             string    `gorm:"type:character varying"`
+	CreatedOn            time.Time `gorm:"type:timestamp without time zone;DEFAULT:NULL"`
+	CreatedBy            string    `gorm:"type:character varying"`
+	ModifiedOn           time.Time `gorm:"type:timestamp without time zone;DEFAULT:NULL"`
+	IsDeleted            int       `gorm:"type:integer;DEFAULT:0"`
+	ModifiedBy           string       `gorm:"type:character varying"`
+	LandingPageSlug    string       `gorm:"type:character varying"`
+	MetaTitle       string    `gorm:"type:character varying"`
+	MetaDescription string    `gorm:"type:character varying"`
+	MetaKeywords    string    `gorm:"type:character varying"`
+
+}
+
+type TblPageGroup struct {
+	Id          int       `gorm:"primaryKey;auto_increment;type:serial"`
+	GroupName   string    `gorm:"type:character varying"`
+	GroupSlug   string    `gorm:"type:character varying"`
+	TenantId    string    `gorm:"type:character varying"`
+	StructureId int       `gorm:"type:integer"`
+	CreatedOn   time.Time `gorm:"type:timestamp without time zone;DEFAULT:NULL"`
+	CreatedBy   string    `gorm:"type:character varying"`
+	ModifiedOn  time.Time `gorm:"type:timestamp without time zone;DEFAULT:NULL"`
+	IsDeleted   int       `gorm:"type:integer;DEFAULT:0"`
+	ModifiedBy  string      `gorm:"type:character varying"`
+}
+
 func MigrationTables() {
 
 	err := controllers.DB.AutoMigrate(
@@ -1409,6 +1449,8 @@ func MigrationTables() {
 		TblWidgetProducts{},
 		TblDownloadLogs{},
 		TblRouteSlugs{},
+		TblStructure{},
+		TblPageGroup{},
 	)
 
 	if err != nil {
@@ -1418,5 +1460,9 @@ func MigrationTables() {
 	}
 
 	controllers.DB.Exec("ALTER TABLE tbl_route_slugs ALTER COLUMN slug SET NOT NULL")
+
+	// Keep the menus sequence in sync with seeded/existing rows so creating a
+	// menu does not fail with "duplicate key value violates unique constraint".
+	controllers.DB.Exec("SELECT setval(pg_get_serial_sequence('tbl_menus', 'id'), COALESCE((SELECT MAX(id) FROM tbl_menus), 0))")
 
 }

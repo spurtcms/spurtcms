@@ -1,0 +1,604 @@
+{{template "header" .}}
+{{template "head" .}}
+<style>
+    /* Tailwind's preflight sets img { max-width: 100%; height: auto }
+       which breaks Croppie's image sizing. Reset inside Croppie's container. */
+    .croppie-container,
+    .croppie-container img,
+    .cr-image,
+    .cr-boundary img {
+        max-width: none !important;
+        height: auto;
+    }
+</style>
+{{$Translate := .translate}}
+
+<!-- Additionalfield Configuration section -->
+<script src="https://cdn.tailwindcss.com"></script>
+<section class="max-md:ms-0 hidden max-md:max-w-full w-full max-w-[calc(100%-232px)] ml-auto pt-[48px] min-h-screen"
+    id="field-section">
+    <header
+        class="max-md:ms-0 max-md:w-full flex justify-end space-x-[6px] h-[48px] border-b border-[#D9D9D9] p-[6px_16px] items-center fixed top-0 bg-white z-20 w-[calc(100%-232px)] right-0">
+        <div class="mr-auto flex items-center space-x-[6px]">
+            <a href="javascript:void(0);"
+                class="max-md:grid hidden h-[32px] w-[32px] min-w-[32px] place-items-center bg-[#F5F5F5]">
+                <img src="/public/img/menu-button.svg" alt="toggle button" class="w-4 h-4 toggle-button">
+            </a>
+            <h2 class="text-[16px] font-medium leading-[20px] text-[#252525] whitespace-nowrap">Channel Fields
+            </h2>
+        </div>
+        <div class="flex space-x-[12px]">
+            <a href="javascript:void(0);"
+                class="h-8 flex items-center justify-center px-[12px] text-sm font-normal text-bold-black bg-slate-250 rounded-[4px] no-underline"
+                id="field-cancel">Cancel</a>
+            <a href="javascript:void(0);"
+                class="h-8 flex items-center justify-center px-[12px] text-sm font-normal text-white bg-[var(--btn-bg)] hover:bg-[var(--btn-hover)] rounded-[4px] no-underline"
+                id="field-update">Update</a>
+        </div>
+    </header>
+
+    <div class="px-[16px] sm:py-4 bg-[#FAFAFA] min-h-[calc(100vh-50px)]">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 add-field" id="Sortsection">
+            <div class="dropdown open bg-white p-[8px_16px] relative flex items-center rounded-[4px]" id="add-field">
+                <button type="button"
+                    class="inline-flex w-full justify-center h-[40px] items-center border-2 bg-[var(--btn-bg)] hover:bg-[var(--btn-hover)] hover:text-white rounded-[4px] px-[12px] py-[10px] text-base font-semibold text-[#10A37F] leading-none"
+                    id="triggerId" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    + Add Fields
+                </button>
+                <div class="addfdrop dropdown-menu min-w-full scrollbar-thin rounded-md bg-white !mt-[0px] transform-l-0 b-0 left-0 z-10 pa-4 max-h-[50vh] overflow-auto"
+                    aria-labelledby="triggerId" style="">
+                    {{range .Fields}}
+                    {{if eq .TypeName "Text"}}
+                    <button
+                        class="field-types dropdown-item flex items-center h-9 space-x-[14px] text-bold-black text-base font-normal border border-[#ECECEC] rounded-[4px] mb-3"
+                        href="#" data-id="{{.Id}}" type-name="{{.TypeName}}">
+                        <img src="/public/img/text.svg" alt="">
+                        <span>Text</span>
+                    </button>
+                    {{end}}
+                    {{if eq .TypeName "Date & Time"}}
+                    <button
+                        class="field-types dropdown-item flex items-center h-9 space-x-[14px] text-bold-black text-base font-normal border border-[#ECECEC] rounded-[4px] mb-3"
+                        href="#" data-id="{{.Id}}" type-name="{{.TypeName}}">
+                        <img src="/public/img/date-time.svg" alt="">
+                        <span>Date & Time</span>
+                    </button>
+                    {{end}}
+                    {{if eq .TypeName "Select"}}
+                    <button
+                        class="field-types dropdown-item flex items-center h-9 space-x-[14px] text-bold-black text-base font-normal border border-[#ECECEC] rounded-[4px] mb-3"
+                        href="#" data-id="{{.Id}}" type-name="{{.TypeName}}">
+                        <img src="/public/img/select.svg" alt="">
+                        <span>Select</span>
+                    </button>
+                    {{end}}
+                    {{if eq .TypeName "Date"}}
+                    <button
+                        class="field-types dropdown-item flex items-center h-9 space-x-[14px] text-bold-black text-base font-normal border border-[#ECECEC] rounded-[4px] mb-3"
+                        href="#" data-id="{{.Id}}" type-name="{{.TypeName}}">
+                        <img src="/public/img/date.svg" alt="">
+                        <span>Date</span>
+                    </button>
+                    {{end}}
+                    {{if eq .TypeName "TextArea"}}
+                    <button
+                        class="field-types dropdown-item flex items-center h-9 space-x-[14px] text-bold-black text-base font-normal border border-[#ECECEC] rounded-[4px] mb-3"
+                        href="#" data-id="{{.Id}}" type-name="{{.TypeName}}">
+                        <img src="/public/img/text-area.svg" alt="">
+                        <span>Text Area</span>
+                    </button>
+                    {{end}}
+                    {{if eq .TypeName "Radio Button"}}
+                    <button
+                        class="field-types dropdown-item flex items-center h-9 space-x-[14px] text-bold-black text-base font-normal border border-[#ECECEC] rounded-[4px] mb-3"
+                        href="#" data-id="{{.Id}}" type-name="{{.TypeName}}">
+                        <img src="/public/img/radio.jpg" alt="">
+                        <span>Radio Button</span>
+                    </button>
+                    {{end}}
+                    {{if eq .TypeName "CheckBox"}}
+                    <button
+                        class="field-types dropdown-item flex items-center h-9 space-x-[14px] text-bold-black text-base font-normal border border-[#ECECEC] rounded-[4px] mb-0"
+                        href="#" data-id="{{.Id}}" type-name="{{.TypeName}}">
+                        <img src="/public/img/check-box.svg" alt="">
+                        <span>Check Box</span>
+                    </button>
+                    {{end}}
+                    {{end}}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     BLOCK LIST PAGE
+============================================================= -->
+<section
+    class="header-rht max-md:ms-0 max-md:max-w-full w-full max-w-[calc(100%-232px)] ml-auto max-md:pt-[90px] max-sm:pt-[64px] min-h-screen">
+
+    <input type="hidden" id="templateName" value="{{.templatedetail.TemplateName}}">
+    <input type="hidden" id="templateId" value="{{.templateid}}">
+
+    {{template "commonheader" .}}
+
+    <!-- TABS -->
+    <section class="p-[12px_0px]">
+        <div class="flex justify-between h-[42px] border-b border-solid border-[#E6E6E6]">
+            <div id="widget-tabs" class="mb-0 flex flex-nowrap justify-between gap-[14px] px-[16px]">
+                <ul class="nav nav-pills overflow-x-auto overflow-y-visible flex flex-nowrap mb-0 gap-[14px]"
+                    id="pills-tab" role="tablist">
+                    <li role="presentation">
+                        <a href="/admin/browsetheme/configure/{{.templateid}}"
+                            class="max-sm:text-sm text-base font-normal leading-[20px] text-[#757575] [&.active]:text-[#10A37F] border-b-[2px] border-solid border-transparent [&.active]:!border-[#10A37F] p-[4px_8px_16px_8px]">
+                            Widgets
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="/admin/browsetheme/templatesetting/{{.templateid}}"
+                            class="max-sm:text-sm text-base font-normal leading-[20px] text-[#757575] [&.active]:text-[#10A37F] border-b-[2px] border-solid border-transparent [&.active]:!border-[#10A37F] p-[4px_8px_16px_8px]">
+                            Template Setting
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="/admin/browsetheme/blocksetting/{{.templateid}}"
+                            class="max-sm:text-sm text-base font-normal leading-[20px] text-[#10A37F] border-b-[2px] border-solid border-[#10A37F] p-[4px_8px_16px_8px]">
+                            Blocks
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- BLOCK HEADER -->
+        <div class="p-[24px_24px] max-sm:p-[12px_16px] flex justify-between items-center">
+            <h1 class="font-normal text-[#262626] text-base leading-[20px]">Blocks</h1>
+
+            <div class="flex items-center gap-[12px] ml-auto">
+                <div class="relative w-[32px] h-[32px] flex items-center justify-center rounded-[4px]">
+                    <button type="button" id="srchBtnTogg"
+                        class="group grid h-[32px] w-[32px] place-items-center rounded-[4px] hover:bg-[#F0FFFB]">
+                        <img src="/public/img/search-icon.svg" alt="search" class="block group-hover:hidden">
+                        <img src="/public/img/search-icon-active.svg" alt="search" class="hidden group-hover:block">
+                    </button>
+                    <form method="get" action="/admin/browsetheme/blocksetting/{{.templateid}}" id="searchForm"
+                        class="hidden absolute right-0 top-0 z-[10] h-[32px] w-[250px] items-center gap-[8px] rounded-[4px] border border-[#ECECEC] bg-white px-[10px]">
+                        <input type="text" name="keyword" value="{{.Filter.Keyword}}"
+                            placeholder="Search (Ctrl + “k” to focus)"
+                            class="w-full border-0 bg-transparent p-0 text-[12px] font-light leading-[15px] outline-none">
+                    </form>
+                </div>
+
+                <button type="button" id="showBlockFormBtn" data-bs-toggle="modal" data-bs-target="#createModal"
+                    onclick="resetBlockForm()"
+                    class="text-[14px] leading-none font-normal text-center py-[8px] px-[20px] h-[34px] rounded-[4px] flex items-center tracking-[0.7px] whitespace-nowrap text-white bg-[#10A37F] hover:bg-[#148569]">
+                    + Create Blocks
+                </button>
+            </div>
+        </div>
+
+        <!-- BLOCK CARD GRID -->
+        <div class="p-[24px] bg-white" id="blockGrid">
+            {{if .Blocklist}}
+            <div class="gap-[16px] grid grid-cols-[repeat(auto-fill,_minmax(225px,_1fr))]">
+                {{range .Blocklist}}
+                <div class="group shadow-[-1px_1px_5px_0px_#0000001A] rounded-[12px] overflow-hidden bg-white"
+                    data-block-id="{{.Id}}">
+                    <div class="relative bg-[#F9F9F9] p-[12px] overflow-hidden">
+                        <img src="{{.BlockUrl}}" alt="{{.Title}}" class="w-full h-[145px] object-cover rounded-[6px]">
+                    </div>
+
+                    <div class="flex flex-col gap-[12px] p-[16px_12px] border-[#ECECEC] border-t">
+                        <div class="flex justify-between items-center gap-[8px]">
+                            <h2 class="font-extralight text-[#262626] text-[14px] line-clamp-1 leading-[17.5px]">
+                                {{.Title}}
+                            </h2>
+                            <!-- <button type="button"
+                                onclick="previewBlock('{{.Title}}','{{.NameString}}','{{.ProfileImagePath}}','{{.CoverImage}}','{{.Username}}')"
+                                class="group relative place-items-center grid hover:bg-[#F5F5F5] rounded-[4px] w-[24px] h-[24px]">
+                                <img src="/public/img/preview.svg" alt="preview">
+                            </button> -->
+                            <button type="button"
+                                onclick="previewBlock('{{.Title}}','{{.NameString}}','{{.ProfileImagePath}}','{{.BlockUrl}}','{{.Username}}')"
+                                class="group relative place-items-center grid hover:bg-[#F5F5F5] rounded-[4px] w-[24px] h-[24px]">
+                                <img src="/public/img/preview.svg" alt="preview">
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap gap-[4px]">
+                            {{range .ChannelNames}}
+                            {{if ne . ""}}
+                            <p
+                                class="text-[12px] font-light leading-[16px] text-[#262626] bg-[#F5F5F5] p-[4px_12px] w-fit rounded-[40px]">
+                                {{.}}
+                            </p>
+                            {{end}}
+                            {{end}}
+                        </div>
+
+                        <div class="flex justify-between items-center gap-[8px]">
+                            <div class="flex items-center gap-[8px] min-w-0">
+                                <div
+                                    class="rounded-full w-6 min-w-6 h-6 overflow-hidden bg-[#F5F5F5] grid place-items-center">
+                                    {{if .ProfileImagePath}}
+                                    <img src="{{.ProfileImagePath}}" alt="profile" class="w-full h-full object-cover">
+                                    {{else}}
+                                    <span class="text-[10px] font-medium text-[#252525]">{{.NameString}}</span>
+                                    {{end}}
+                                </div>
+                                <p
+                                    class="overflow-hidden font-normal text-[#252525] text-sm truncate leading-5 whitespace-nowrap">
+                                    {{.Username}}
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-[8px]">
+                                <label class="flex items-center cursor-pointer select-none">
+                                    <div class="relative">
+                                        <input type="checkbox" class="sr-only peer" {{if eq .Status "Active"
+                                            }}checked{{end}} onchange="toggleBlockStatus('{{.Id}}', this)">
+                                        <div
+                                            class="block bg-[#D7D7D7] rounded-full w-[30px] h-4 peer-checked:bg-[#10A37F] transition-colors">
+                                        </div>
+                                        <div
+                                            class="top-0.5 left-0.5 absolute bg-white rounded-full w-3 h-3 transition peer-checked:translate-x-[116%]">
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <div class="btn-group language-group position-static">
+                                    <button type="button"
+                                        class="group items-center place-items-center gap-[5px] grid hover:bg-[#F5F5F5] border-0 rounded-[4px] w-[24px] h-[24px]"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                        <img src="/public/img/action-btn-active.svg" alt="dropdown"
+                                            class="hidden group-hover:block">
+                                        <img src="/public/img/action-btn.svg" alt="dropdown"
+                                            class="group-hover:hidden block">
+                                    </button>
+
+                                    <ul
+                                        class="bg-white shadow-[2px_3px_8px_1px_#00000026] py-[8px] border-0 rounded-[8px] min-w-[160px] dropdown-menu dropdown-menu-end">
+                                        <li class="mb-[4px]">
+                                            <button type="button" onclick="editBlock('{{.Id}}')"
+                                                class="items-center gap-[16px] grid grid-cols-[16px_1fr] hover:bg-[#F5F5F5] p-[12px_16px] rounded-[3px] w-full h-[44px] font-normal text-[#262626] text-[12px] leading-[20px] dropdown-item">
+                                                <span><img src="/public/img/edit.svg" alt=""></span>
+                                                Edit
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" onclick="deleteBlock('{{.Id}}')"
+                                                class="items-center gap-[16px] grid grid-cols-[16px_1fr] hover:bg-[#F5F5F5] p-[12px_16px] rounded-[3px] w-full h-[44px] font-normal text-[#A01910] text-[12px] leading-[20px] dropdown-item">
+                                                <span><img src="/public/img/delete.svg" alt=""></span>
+                                                Delete
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <div class="flex flex-col justify-center items-center max-w-[996px] mx-auto my-[40px]">
+                <div class="mb-[24px]"><img src="/public/editor-img/img/no-data.svg" alt="no data"></div>
+                <h2 class="text-center text-[24px] font-semibold leading-[30px] text-[#262626] mb-[12px]">No blocks
+                    added!</h2>
+                <p class="text-center text-[16px] font-light leading-[24px] text-[#717171] mb-[24px]">Create your first
+                    block for this theme.</p>
+                <button type="button" data-bs-toggle="modal" data-bs-target="#createModal" onclick="resetBlockForm()"
+                    class="cursor-pointer h-8 px-[16px] rounded-[4px] flex items-center justify-center text-sm font-normal underline whitespace-nowrap">
+                    Create Blocks
+                </button>
+            </div>
+            {{end}}
+        </div>
+
+        <!-- ====================================================
+             DELETE CONFIRM MODAL
+        ===================================================== -->
+        <div id="deleteConfirmModal"
+            class="fixed inset-0 z-[12000] hidden items-center justify-center bg-black/50 p-[16px]"
+            onclick="if(event.target===this) closeDeleteModal()">
+            <div class="bg-white rounded-[8px] shadow-xl w-full max-w-[420px] overflow-hidden">
+                <div class="flex items-center justify-between px-[24px] py-[18px] border-b border-[#EDEDED]">
+                    <h3 class="text-[16px] font-normal text-[#262626]">Delete Block</h3>
+                    <button type="button" onclick="closeDeleteModal()"
+                        class="w-[28px] h-[28px] grid place-items-center rounded-[4px] hover:bg-[#F5F5F5]">
+                        <svg class="w-[18px] h-[18px] text-[#777777]" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="px-[24px] py-[24px]">
+                    <div class="flex items-start gap-[12px]">
+                        <div
+                            class="w-[40px] min-w-[40px] h-[40px] rounded-full bg-[#FFF1F0] flex items-center justify-center">
+                            <svg class="w-[20px] h-[20px] text-[#D93025]" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-[15px] font-medium text-[#262626] mb-[4px]">Are you sure?</p>
+                            <p class="text-[13px] font-light leading-[19px] text-[#717171]">
+                                This action cannot be undone. This will permanently delete the block.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-[10px] px-[24px] py-[16px] border-t border-[#EDEDED]">
+                    <button type="button" onclick="closeDeleteModal()"
+                        class="h-[34px] px-[16px] rounded-[4px] bg-[#F7F7F7] hover:bg-[#EAEAEA] text-[14px] text-[#262626]">
+                        Cancel
+                    </button>
+                    <button type="button" id="confirmDeleteBtn"
+                        class="h-[34px] px-[18px] rounded-[4px] bg-[#D93025] hover:bg-[#C5221F] text-[14px] text-white">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====================================================
+             PREVIEW MODAL
+        ===================================================== -->
+        <!-- <div id="blockPreviewModal"
+            class="fixed inset-0 z-[12000] hidden items-center justify-center bg-black/50 p-[16px]"
+            onclick="if(event.target===this) closePreviewModal()">
+            <div class="bg-white rounded-[6px] w-full max-w-[720px] overflow-hidden">
+                <div class="p-[18px_24px] flex justify-between items-center border-b border-[#EDEDED]">
+                    <h1 class="font-normal text-[#262626] text-base leading-[20px]">Preview</h1>
+                    <button type="button" onclick="closePreviewModal()" class="w-6 h-6 grid place-items-center">
+                        <img src="/public/img/layout-close.svg" alt="close">
+                    </button>
+                </div>
+                <div class="p-[32px_24px]">
+                    <h2 id="previewTitle" class="text-[24px] font-normal text-[#262626] mb-[8px] leading-[30px]"></h2>
+                    <div class="flex items-center gap-[8px] mb-[24px]">
+                        <div class="rounded-full w-6 min-w-6 h-6 overflow-hidden bg-[#F5F5F5] grid place-items-center">
+                            <img id="previewProfileImg" src="" alt="" class="w-full h-full object-cover hidden">
+                            <span id="previewNameInitials" class="text-[10px] font-medium text-[#252525]"></span>
+                        </div>
+                        <p id="previewUsername" class="text-[14px] font-normal leading-[18px] text-[#262626]"></p>
+                    </div>
+                    <img id="previewImage" src="" alt="preview" class="w-full h-auto rounded-[4px]">
+                </div>
+            </div>
+        </div> -->
+
+    </section>
+</section>
+
+
+<!-- ============================================================
+     CREATE BLOCK MODAL
+============================================================= -->
+<div class="p-[16px] fade modal" id="createModal" tabindex="-1" aria-hidden="true">
+    <form name="formblock" id="blockform" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{.csrf}}">
+        <input type="hidden" name="blockid" id="blockid" value="">
+        <input type="hidden" name="isactive" id="isactive" value="">
+        <input type="hidden" name="template_name" id="template_name" value="{{.templatedetail.TemplateName}}">
+        <input type="hidden" name="template_id" id="template_id" value="{{.templateid}}">
+
+        <div
+            class="mx-auto max-1289:my-[0] rounded-[4px] w-full max-w-[1224px] max-1289:h-full modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+                <div class="p-[18px_24px] max-sm:p-[12px_16px] modal-header">
+                    <h1 class="font-normal text-[#262626] text-base leading-[20px]" id="createBlockModalTitle">Create
+                        Block</h1>
+                    <div class="flex items-center gap-3 ms-auto">
+                        <a href="#basicBlock" data-bs-toggle="modal" type="button" id="Closeblockmodal"
+                            class="bg-[#FAFAFA] hover:bg-[#e0e0e0] p-[8px_12px] rounded-[3px] w-fit h-8 font-sm text-[#222222] text-sm text-left leading-none"
+                            data-bs-dismiss="modal" aria-label="Close">Cancel</a>
+                        <a id="createblock" onclick="submitBlockForm()"
+                            class="cursor-pointer bg-[var(--btn-bg)] hover:bg-[var(--btn-hover)] p-[8px_12px] rounded-[3px] w-fit h-8 font-sm text-white text-sm text-left leading-none">Save</a>
+                        <a href="javascript:void(0);" style="display: none;" id="updateblock"
+                            onclick="submitBlockForm()" aria-label="Close"
+                            class="h-8 rounded-[3px] p-[8px_12px] text-sm font-sm leading-none text-left w-fit bg-[var(--btn-bg)] hover:bg-[var(--btn-hover)] text-white">
+                            {{if $Translate.Update}}{{$Translate.Update}}{{else}}Update{{end}}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="max-1289:p-[16px] px-[16px] py-[48px] h-calc-modal modal-body">
+                    <div class="flex flex-col items-start mx-auto w-full max-w-[600px]">
+
+                        <!-- TITLE -->
+                        <div class="flex flex-col items-start mb-[16px] last:mb-0 w-full">
+                            <label for="title"
+                                class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] mb-[6px] w-full">
+                                {{$Translate.ContentAccessControl.Title}}
+                                <span class="text-red-600">*</span>
+                                <div class="cursor-pointer group">
+                                    <img src="/public/img/inputdesc.svg" alt="">
+                                    <p
+                                        class="z-999 hidden group-hover:block absolute left-0 max-w-[275px] w-fit mb-[6px] bottom-[100%] bg-[#F5F5F5] p-[6px_12px] rounded-[4px] text-[10px] font-normal leading-[12px] text-[#262626]">
+                                        {{$Translate.Blocks.Titlelable}}
+                                    </p>
+                                </div>
+                            </label>
+                            <input type="text" name="title" id="title"
+                                placeholder="{{$Translate.Blocks.Titleplaceholder}}"
+                                class="[&+label]:text-[#F26674] [&+label]:font-normal [&+label]:text-xs bg-[#F7F7F5] p-[8px] rounded-[4px] text-[14px] font-normal leading-[17.5px] tracking-[0.005em] border border-[#EDEDED] outline-none h-[36px] block w-full">
+                        </div>
+
+                        <!-- BLOCK HTML -->
+                        <div class="flex flex-col items-start mb-[16px] last:mb-0 w-full">
+                            <label for="html"
+                                class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] mb-[6px] w-full">
+                                {{$Translate.Blocks.Blockhtml}}
+                                <span class="text-red-600">*</span>
+                                <div class="cursor-pointer group">
+                                    <img src="/public/img/inputdesc.svg" alt="">
+                                    <p
+                                        class="hidden group-hover:block absolute left-0 max-w-[275px] w-fit mb-[6px] bottom-[100%] bg-[#F5F5F5] p-[6px_12px] rounded-[4px] text-[10px] font-normal leading-[12px] text-[#262626]">
+                                        {{$Translate.Blocks.Blockhtmllable}}
+                                    </p>
+                                </div>
+                            </label>
+                            <textarea name="html" id="html" placeholder="{{$Translate.Blocks.HtmlPlaceholder}}"
+                                class="[&+label]:text-[#F26674] [&+label]:font-normal [&+label]:text-xs bg-[#F7F7F5] p-[8px] rounded-[4px] text-[14px] font-normal leading-[17.5px] tracking-[0.005em] border border-[#EDEDED] outline-none max-[1300px]:h-[100px] h-[120px] block w-full resize-none scrollbar-none mb-[12px]"></textarea>
+                        </div>
+
+                        <!-- SELECT CHANNEL -->
+                        <div class="dropdown open input-group mb-2 w-full" id="memgrp">
+                            <label for=""
+                                class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] mb-[6px] w-full">
+                                {{$Translate.Channell.Selectchannel}}
+                                <span class="text-red-600">*</span>
+                                <div class="cursor-pointer group">
+                                    <img src="/public/img/inputdesc.svg" alt="">
+                                    <p
+                                        class="hidden group-hover:block absolute left-0 max-w-[275px] w-fit mb-[6px] bottom-[100%] bg-[#F5F5F5] p-[6px_12px] rounded-[4px] text-[10px] font-normal leading-[12px] text-[#262626]">
+                                        {{$Translate.Blocks.Selectchannellable}}
+                                    </p>
+                                </div>
+                            </label>
+
+                            <a id="triggerId"
+                                class="rounded-[4px] p-[12px] h-9 border border-light-300 no-underline w-full flex justify-between items-center field text-[14px] cursor-pointer"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                                data-bs-auto-close="outside">
+                                <span id="showgroup" class="text-bold-gray text-sm font-normal">Choose Channel</span>
+                                <img src="/public/img/drop-down-img.svg" />
+                            </a>
+
+                            <input type="hidden" name="membergroupid" id="membergroupid" value="">
+                            <input type="hidden" name="channelids" id="channelids" value="">
+                            <input type="hidden" name="chennelname" id="chennelname" value="">
+
+                            <div class="dropdown-menu min-w-full w-full border-0 focus:bg-transparent pt-0 drop-shadow-4 max-h-52 overflow-auto"
+                                aria-labelledby="triggerId" data-dropdown="down">
+                                {{range .channellist}}
+                                <li>
+                                    <a class="chk-group chk-group-label dropdown-item lg items-center flex border-b border-solid border-[#ECECEC] last-of-type:border-b-0 !p-[8px] bg-white"
+                                        data-id="{{.Id}}" title="{{.ChannelName}}" data-slug="{{.SlugName}}">
+                                        <input type="checkbox" id="block_Check{{.Id}}" data-id="{{.Id}}"
+                                            data-cname="{{.ChannelName}}" title="{{.ChannelName}}"
+                                            data-slug="{{.SlugName}}" class="hidden peer select-channel">
+                                        <label for="block_Check{{.Id}}"
+                                            class="checkbox-field h-[14px] relative cursor-pointer flex gap-[6px] w-full items-center text-[14px] font-normal leading-[1] text-[#262626] tracking-[0.005em]
+                                                      before:bg-transparent before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box.svg')]">
+                                            {{.ChannelName}}
+                                        </label>
+                                    </a>
+                                </li>
+                                {{end}}
+                            </div>
+                        </div>
+
+                        <!-- UPLOAD COVER IMAGE -->
+                        <div class="flex flex-col items-start mb-[16px] last:mb-0 w-full">
+                            <label for=""
+                                class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] w-full">
+                                {{$Translate.Uploadcoverimage}}
+                                <span class="text-red-600">*</span>
+                                <div class="cursor-pointer group">
+                                    <img src="/public/img/inputdesc.svg" alt="">
+                                    <p
+                                        class="hidden group-hover:block absolute left-0 max-w-[275px] w-fit mb-[6px] bottom-[100%] bg-[#F5F5F5] p-[6px_12px] rounded-[4px] text-[10px] font-normal leading-[12px] text-[#262626]">
+                                        {{$Translate.Blocks.Uploadcoverimagelable}}
+                                    </p>
+                                </div>
+                            </label>
+
+                            <div
+                                class="rounded-[4px] relative p-[12px] h-[160px] bg-[#F7F7F5] text-bold-black text-sm font-normal w-full flex items-center flex-col gap-[12px] justify-center">
+
+                                <label for="categoryimage"
+                                    class="flex cursor-pointer h-[32px] bg-[#EBEBEB] rounded-[3px] text-[#717171] text-[14px] font-normal leading-[16.41px] p-[8px_16px]"
+                                    id="browse">
+                                    {{$Translate.Browse}}
+                                </label>
+                                <p class="text-[#717171] text-[14px] font-normal leading-[16.41px]" id="uploadLine">
+                                    {{$Translate.Uploadneworchoose}}
+                                </p>
+                                <p class="text-[#717171] text-[12px] font-normal leading-[16.41px]" id="uploadFormat">
+                                    {{$Translate.ChooseFormats}}
+                                </p>
+
+                                <input type="file" name="categoryimage" id="categoryimage"
+                                    accept="image/png, image/jpeg, image/jpg, image/svg" class="hidden">
+
+                                <label id="categoryimage-error" class="error" for="categoryimage"
+                                    style="display: none;">Please
+                                    enter a value with a valid mimetype.</label>
+                                <label id="myfile-error" class="error hidden" for="myfile"
+                                    style="font-size: 0.75rem; font-weight: 400; color: rgb(242, 102, 116); position: absolute; top: 100%; left: 0;">
+                                    * Please choose images with jpg/jpeg/png formats only
+                                </label>
+
+                                <img alt="" data-id="8" id="prof-crop" name="prof_pic" class="hidden">
+
+                                <div id="catdel-img" class="hover:opacity-100 opacity-[0]" style="display: none;">
+                                    <button type="button" onclick="removeBlockImage()"
+                                        class="absolute right-[0.75rem] top-[0.75rem] bg-transparent border-0 z-[3]">
+                                        <img src="/public/img/deletehovericon.svg" alt="">
+                                    </button>
+                                    <div class="bg-[#1E292C76] m-auto h-full w-full absolute left-0 top-0 z-[1]"></div>
+                                </div>
+
+                                <img src="" name="blockcoverimg" id="blockcoverimg" class="w-full h-full object-contain"
+                                    style="display: none;">
+                            </div>
+
+                            <input type="hidden" value="" name="coverimg" id="coverimg">
+                            <input type="hidden" value="" name="coverkey" id="coverkey">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<!-- ============================================================
+     PREVIEW MODAL
+============================================================= -->
+<div class="p-[16px] fade modal" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div
+        class="mx-auto rounded-[4px] w-full max-w-[1224px] max-1289:h-full modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="p-[18px_24px] max-sm:p-[12px_16px] modal-header h-[52px]">
+                <h1 class="font-normal text-[#262626] text-base leading-[20px]">Preview</h1>
+                <button type="button" data-bs-dismiss="modal"
+                    class="cursor-pointer flex justify-center items-center ms-auto w-fit font-normal text-[14px] text-white text-center leading-tight tracking-[0.7px] whitespace-nowrap">
+                    <img src="/public/img/layout-close.svg" alt="close" />
+                </button>
+            </div>
+            <div class="p-[48px_24px_48px_24px] modal-body h-[calc(100vh-32px)]">
+                <div class="max-w-[720px] mx-auto">
+                    <h2 id="previewTitle" class="text-[24px] font-normal text-[#262626] mb-[8px] leading-[30px]"></h2>
+                    <div class="flex items-center justify-center gap-[8px] mb-[24px]">
+                        <div class="rounded-full w-6 min-w-6 h-6 overflow-hidden bg-[#F5F5F5] grid place-items-center">
+                            <img id="previewProfileImg" src="" alt="profile" class="w-full h-full object-cover hidden">
+                            <span id="previewNameInitials" class="text-[10px] font-medium text-[#252525]"></span>
+                        </div>
+                        <p id="previewUsername" class="text-[14px] font-normal leading-[18px] text-[#262626]"></p>
+                    </div>
+                    <div>
+                        <img id="previewImage" src="" alt="layout" class="w-full h-auto rounded-[4px]">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{template "footer" .}}
+
+<script src="/public/js/block/blocklist.js"></script>
+
+
+
+
+{{template "footerclose" .}}

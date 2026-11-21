@@ -208,6 +208,12 @@ $("#createblock").on("click", function () {
                 if (editorElement) {
 
                     editorElement.setAttribute('block', data.blocks);
+
+                    // Mark template-based blocks so the page editor can render them separately.
+                    var selectedTemplate = $("#selectedtemplatename").val();
+                    if (selectedTemplate && selectedTemplate.trim() !== "") {
+                        editorElement.setAttribute('templateblock', data.blocks);
+                    }
                 } else {
                     console.error('Element not found: spurt-editor');
                 }
@@ -1078,3 +1084,32 @@ $(document).on('click', '#addtocollect', function () {
         }
     })
 })
+
+// ── Select Template dropdown handler ───────────────────────────────────────
+// Ported from the Piccosoft flow: the Create Block modal has a template
+// dropdown, and clicking an item must update the hidden field and label.
+$(document).on("click", ".template-item", function () {
+    var templateName = $(this).data("name") || "";
+
+    $("#selectedtemplatename").val(templateName);
+
+    $("#showtemplate")
+        .text(templateName || "Choose Template")
+        .removeClass(templateName ? "text-bold-gray" : "text-bold")
+        .addClass(templateName ? "text-bold" : "text-bold-gray");
+
+    var dropdownEl = document.getElementById("templateTriggerId");
+    if (dropdownEl && window.bootstrap && window.bootstrap.Dropdown) {
+        var dropdown = window.bootstrap.Dropdown.getInstance(dropdownEl);
+        if (dropdown) dropdown.hide();
+    }
+});
+
+// Reset the template selection when the Create Block modal is cancelled.
+$(document).on("click", "#Closeblockmodal, #CreateBlock", function () {
+    $("#selectedtemplatename").val("");
+    $("#showtemplate")
+        .text("Choose Template")
+        .removeClass("text-bold")
+        .addClass("text-bold-gray");
+});

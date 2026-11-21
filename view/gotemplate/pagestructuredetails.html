@@ -1,0 +1,1282 @@
+
+<!doctype html>
+<html lang="en" class="{{ if eq .Menu.Personalize.MenuBackgroundColor " rgb(225, 102, 97)"}} red {{else if eq
+    .Menu.Personalize.MenuBackgroundColor "rgb(128, 96, 185)" }} purple {{else if eq
+    .Menu.Personalize.MenuBackgroundColor "rgb(57, 129, 234)" }} blue {{else if eq
+    .Menu.Personalize.MenuBackgroundColor "rgb(9, 171, 217)" }} default-blue {{else if eq
+    .Menu.Personalize.MenuBackgroundColor "rgb(109, 77, 64)" }} brown {{else if eq
+    .Menu.Personalize.MenuBackgroundColor "rgb(243, 133, 7)" }} orange {{else if eq
+    .Menu.Personalize.MenuBackgroundColor "rgb(75, 163, 74)" }} green {{else if eq
+    .Menu.Personalize.MenuBackgroundColor "rgb(0, 140, 140)" }} teal-blue {{else if eq
+    .Menu.Personalize.MenuBackgroundColor "rgb(21, 32, 39)" }} black {{end}}">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title> {{.linktitle}} </title>
+    <!-- <link rel="icon" href="/public//public/img/spurtCMSlogonew.jpg"> -->
+
+    <link rel="icon" type="image/x-icon" href="https://dev.spurtcms.com/public//public/img/spurtCMSlogonew.jpg">
+
+
+    <!-- Bootstrap CSS -->
+    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+    <!-- <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script> -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="/public/css/form.css">
+    <link rel="stylesheet" href="/public/css/course.css">
+  <link rel="stylesheet" href="/public/css/page.css">
+    <!-- <link rel="stylesheet" href="/public/css/global.css"> -->
+
+    <!-- <link rel="stylesheet" href="/public/css/style.css"> -->
+    <!-- <link rel="stylesheet" href="/public/css/responsive.css"> -->
+
+    <link rel="stylesheet" href="/public/css/app.css">
+    <!-- <link rel="stylesheet" href="/public/css/bootstrap-material-datetimepicker.css"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.css" />
+
+    <!-- cropper -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.css" />
+    <!-- rememberme js -->
+    <!-- <script src="/public/js/rememberme.js"></script> -->
+    <!--tailwind-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/public/css/newstyle.css">
+    <!-- <link rel="stylesheet" href="/public/css/output.css"> -->
+
+    <!-- Quill cdn -->
+
+    <!-- <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet"> -->
+    <link rel="stylesheet" href="/public/css/output.css">
+
+    <!-- datepicker -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.9/flatpickr.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/themes/lark.css">
+
+
+     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.min.js"></script>
+
+
+
+        <div class="btn-group language-group langdata" style="display: none;">
+            {{$CurrentLanguage := .Menu.CurrentLanguage}}
+            <button type="button" class="dropdown-toggle" id="current-lang" data-bs-toggle="dropdown"
+                aria-expanded="false" data-path="/{{$CurrentLanguage.JsonPath}}" data-id="{{$CurrentLanguage.Id}}">
+                <img id="current-langflag" src="{{$CurrentLanguage.ImagePath}}" alt="">
+                {{$CurrentLanguage.LanguageName}} <img src="/public/img/arrow-down.svg" alt="" class="drop-arrow">
+            </button>
+            </div>
+
+</head>
+
+
+
+    <main class="flex w-full flex-1 main transition-all mainsection">
+        <input type="hidden" id="structureid" value="{{.structureid}}">
+        <input type="hidden" id="structureName" value="{{.structuredetails.TblStructures.StructureName}}">
+        <input type="hidden" id="currentPageId" value="{{.PageDetail.Id}}">
+        <input type="hidden" id="currentPageParentId" value="{{.PageDetail.ParentId}}">
+        <input type="hidden" id="currentPageGroupId" value="{{.PageDetail.GroupId}}">
+        <textarea id="pageTreeData" class="hidden">{{.pageTreeJSON}}</textarea>
+        <textarea id="pageGroupsData" class="hidden">{{.pageGroupsJSON}}</textarea>
+        <textarea id="breadcrumbPathData" class="hidden">{{.breadcrumbPathJSON}}</textarea>
+        <aside id="sk-aside"
+            class=" max-sm:w-full max-md:border-r-0 max-md:min-w-[50%] max-md:fixed max-md:top-0 z-[999] max-md:-translate-x-full flex w-[232px] bg-[#FAFAFA] border-r border-[#D9D9D9] border-t-0 border-b-0 transition ease-in-out duration-300 transform-none will-change-transform fixed top-0 left-0 h-screen ">
+            <a href="javascript:void(0);"
+                class=" max-md:grid max-md:place-items-center toggle-button absolute right-[16px] top-2 z-10 rounded-md hidden h-8 w-8 min-w-8 place-items-center bg-[#F5F5F5]">
+                <img src="/public/img/filter-close.svg" alt="close" class="w-[14px] h-[14px]">
+            </a>
+            <div class="flex flex-col w-full h-full flex-1 bg-[#FAFAFA]">
+  <input type="hidden" class="pageid" id="pageId" value="{{.PageDetail.Id}}">
+  <input type="hidden" class="templateid" value="{{.websitedetail.Id}}">
+    <!-- <input type="hidden" class="pageid" id="pageId" value="9"> -->
+                <div class="relative flex justify-start items-center p-[20px_12px] gap-2">
+
+                    <a href="/admin/website/pages" class="w-6 h-6 font-bold rounded border border-[#EFEFEF] flex justify-center items-center hover:bg-[#f1f1f1]">
+                        <img src="/public/img/caret-left.svg" alt="">
+                    </a>
+                    <h2 class="text-[20px] font-bold">{{.structuredetails.TblStructures.StructureName}}</h2>
+
+                </div>
+
+                <div class="bg-[#F5F5F5] border-t border-b border-[#F0F0F0] py-[8px] px-[14px] relative flex justify-start items-center">
+                    <h4 class="">Page</h4>
+                    <div class="btn-group ms-auto">
+                        <button id="triggerId" class="bg-tranparent pa-1 rounded-[4px] hover:bg-[#f1f1f1] bg-hover h-6 w-6 flex justify-center items-center"
+                            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <img src="/public/img/plus.svg" class="w-[9px] opacity-55" />
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-start border-0 focus:bg-transparent drop-shadow-4 min-w-[164px] p-2"
+                            aria-labelledby="triggerId">
+                            <a class="dropdown-item h-[30px] flex items-center gap-2 text-[#252525] text-[13px] font-normal"
+                                href="#" data-bs-toggle="modal" data-bs-target="#addnotes"><img
+                                    src="/public/img/page-list.svg" /> Page Group </a>
+                            <a class="dropdown-item h-[30px] flex items-center gap-2 text-[#252525] text-[13px] font-normal"
+                                href="#choosepage" data-bs-toggle="modal"><img src="/public/img/copy-page.svg" /> Page</a>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="p-2 w-full flex flex-col flex-1 overflow-y-auto  scroll ">
+                    <div class="sk-doc-tp">
+                        {{range .structuredetails.Pages}}{{$parent := .}}
+
+                            <li class="doc-lst relative" draggable="true" data-id="{{.Id}}">
+                            <div class="flex items-center group">
+                            <a  href="/admin/website/pages/{{$.structuredetails.TblStructures.StructureSlug}}/{{.Slug}}/{{.Id}}" class="direct-page hover:bg-[#0000000a] w-[40px] h-[30px] inline-flex items-center px-[12px] py-2 rounded-md font-normal text-sm leading-[18px] cursor-pointer page-link grow" data-slug="{{.Slug}}">
+                                <p class="overflow-hidden text-ellipsis whitespace-nowrap pr-1 pointer-events-none font-normal text-[13px] leading-[18px] text-[#616161]">
+                                    {{.Name}}</p>
+                            </a>
+                            
+                            <div class="btn-group language-group position-static opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="javascript:void(0);" type="button"
+                            class="border-0 grid place-items-center items-center gap-[5px] w-[24px] h-[24px] rounded-full hover:bg-[#F5F5F5]"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="/public/img/action-vertical.svg" alt="dropdown" class=" w-[16px] h-[16px]" />
+                            </a>
+                            <ul
+                            class="bg-[#FFF] shadow-[0px_4px_8px_0px_#00000026] p-[8px] border-0 rounded-[12px] min-w-[152px] dropdown-menu"
+                            data-popper-placement="bottom-end">
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer edit-page" data-page-id="{{.Id}}" data-pagename="{{.Name}}" data-slug="{{.Slug}}" data-type="{{.PageType}}" data-path="{{.CustomPagePath}}">
+                            <img src="/public/img/edit.svg" />Edit
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer add-child-page" data-parent-id="{{.Id}}">
+                            <img src="/public/img/page-list.svg" />Add a page inside
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a href="/admin/website/pages/clone/{{.Id}}?structureid={{$.structureid}}" class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer " data-page-id="{{.Id}}">
+                            <img src="/public/img/copyy.svg" />Clone
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#A01910] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer delete-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/delete-drop.svg" />Delete
+                            </a>
+                            </li>
+                            </ul>
+                            </div>
+                            </div>
+                            {{if .Children}}
+                            <ul class="doc-sublist ps-3">
+                            {{range .Children}}{{$page := .}}
+                            <li class="doc-lst relative" draggable="true" data-id="{{.Id}}">
+                            <div class="flex items-center group">
+                            <a  href="/admin/website/pages/{{$.structuredetails.TblStructures.StructureSlug}}/{{$parent.Slug}}/{{.Slug}}/{{.Id}}" class="direct-page hover:bg-[#0000000a] w-[40px] h-[30px] inline-flex items-center px-[12px] py-2 rounded-md font-normal text-sm leading-[18px] cursor-pointer page-link grow" data-slug="{{.Slug}}">
+                                <p class="overflow-hidden text-ellipsis whitespace-nowrap pr-1 pointer-events-none font-normal text-[13px] leading-[18px] text-[#616161]">
+                                    {{.Name}}</p>
+                            </a>
+                            <div class="btn-group language-group position-static opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="javascript:void(0);" type="button"
+                            class="border-0 grid place-items-center items-center gap-[5px] w-[24px] h-[24px] rounded-full hover:bg-[#F5F5F5]"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="/public/img/action-vertical.svg" alt="dropdown" class=" w-[16px] h-[16px]" />
+                            </a>
+                            <ul
+                            class="bg-[#FFF] shadow-[0px_4px_8px_0px_#00000026] p-[8px] border-0 rounded-[12px] min-w-[152px] dropdown-menu"
+                            data-popper-placement="bottom-end">
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer edit-page" data-page-id="{{.Id}}" data-pagename="{{.Name}}" data-slug="{{.Slug}}" data-type="{{.PageType}}" data-path="{{.CustomPagePath}}">
+                            <img src="/public/img/edit.svg" />Edit
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer add-child-page" data-parent-id="{{.Id}}">
+                            <img src="/public/img/page-list.svg" />Add a page inside
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a href="/admin/website/pages/clone/{{.Id}}?structureid={{$.structureid}}&parentid={{.ParentId}}" class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer " data-page-id="{{.Id}}">
+                            <img src="/public/img/copyy.svg" />Clone
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#A01910] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer delete-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/delete-drop.svg" />Delete
+                            </a>
+                            </li>
+                            </ul>
+                            </div>
+                            </div>
+                        </li>
+                            {{if .Children}}
+                            <ul class="doc-sublist ps-3">
+                            {{range .Children}}
+                        <li class="doc-lst relative" draggable="true" data-id="{{.Id}}">
+                            <div class="flex items-center group">
+                            <a  href="/admin/website/pages/{{$.structuredetails.TblStructures.StructureSlug}}/{{$parent.Slug}}/{{$page.Slug}}/{{.Slug}}/{{.Id}}" class="direct-page hover:bg-[#0000000a] w-[40px] h-[30px] inline-flex items-center px-[12px] py-2 rounded-md font-normal text-sm leading-[18px] cursor-pointer page-link grow" data-slug="{{.Slug}}">
+                                <p class="overflow-hidden text-ellipsis whitespace-nowrap pr-1 pointer-events-none font-normal text-[13px] leading-[18px] text-[#616161]">
+                                    {{.Name}}</p>
+                            </a>
+                            <div class="btn-group language-group position-static opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="javascript:void(0);" type="button"
+                            class="border-0 grid place-items-center items-center gap-[5px] w-[24px] h-[24px] rounded-full hover:bg-[#F5F5F5]"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="/public/img/action-vertical.svg" alt="dropdown" class=" w-[16px] h-[16px]" />
+                            </a>
+                            <ul
+                            class="bg-[#FFF] shadow-[0px_4px_8px_0px_#00000026] p-[8px] border-0 rounded-[12px] min-w-[152px] dropdown-menu"
+                            data-popper-placement="bottom-end">
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer edit-page" data-page-id="{{.Id}}" data-pagename="{{.Name}}" data-slug="{{.Slug}}" data-type="{{.PageType}}" data-path="{{.CustomPagePath}}">
+                            <img src="/public/img/edit.svg" />Edit
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer add-child-page" data-parent-id="{{.Id}}">
+                            <img src="/public/img/page-list.svg" />Add a page inside
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a  href="/admin/website/pages/clone/{{.Id}}?structureid={{$.structureid}}&parentid={{.ParentId}}" class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer clone-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/copyy.svg" />Clone
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#A01910] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer delete-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/delete-drop.svg" />Delete
+                            </a>
+                            </li>
+                            </ul>
+                            </div>
+                            </div>
+                        </li>
+                        {{end}}
+                        </ul>
+                        {{end}}
+                            {{end}}
+                            </ul>
+                            {{end}}
+                        </ul>
+                        {{end}}
+                            </ul>
+
+                        </li>
+
+                        {{range .structuredetails.PageGroups}}
+
+                        {{$group := .}}
+                      <div class="flex justify-between items-center mb-[10px]">
+                      <h3 data-id="{{.Id}}" data-slug="{{$group.GroupSlug}}" draggable="true" class="doc-group text-xs font-semibold pt-[10px] text-[#252525] uppercase">{{$group.GroupName}}</h3>
+                      <div class="btn-group language-group position-static">
+                      <a href="javascript:void(0);" type="button"
+                      class="border-0 grid place-items-center items-center gap-[5px] w-[24px] h-[24px] rounded-full group hover:bg-[#F5F5F5] [&amp;.show]:bg-[#F5F5F5]"
+                      data-bs-toggle="dropdown" aria-expanded="false">
+                      <img src="/public/img/action-vertical-active.svg" alt="dropdown"
+                      class="hidden group-hover:block " />
+                      <img src="/public/img/action-vertical.svg" alt="dropdown"
+                      class="block group-hover:hidden " />
+                      </a>
+                      <ul
+                      class="bg-[#FFF] shadow-[0px_4px_8px_0px_#00000026] p-[8px] border-0 rounded-[12px] min-w-[132px] dropdown-menu"
+                      data-popper-placement="bottom-end">
+                        <li class="mb-[2px] last-of-type:mb-[0]"><a class="dropdown-item gap-[16px] items-center add-page-in-group text-[13px] font-light grid grid-cols-[16px_1fr]  leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer" data-group-id="{{.Id}}"><img src="/public/img/plus.svg" />Add Page</a></li>
+                      <li class="mb-[2px] last-of-type:mb-[0]">
+                      <a class="cursor-pointer items-center gap-[16px] grid grid-cols-[16px_1fr] hover:bg-[#F5F5F5] p-[6px_12px] rounded-[3px] w-full h-[30px] font-light text-[##262626] text-[14px] leading-[20px] dropdown-item edit-page-group" data-group-id="{{.Id}}" data-group-name="{{$group.GroupName}}" data-group-slug="{{$group.GroupSlug}}">
+                      <img src="/public/img/edit.svg" />
+                      Edit
+                      </a>
+                      </li>
+                      <!-- <li class="mb-[2px] last-of-type:mb-[0]">
+                      <a class="cursor-pointer items-center gap-[16px] grid grid-cols-[16px_1fr] hover:bg-[#F5F5F5] p-[6px_12px] rounded-[3px] w-full h-[30px] font-light text-[##262626] text-[14px] leading-[20px] dropdown-item">
+                      <img src="/public/img/copyy.svg" />
+                      Clone
+                      </a>
+                      </li> -->
+                      <li class="mb-[2px] last-of-type:mb-[0]">
+                      <a class="cursor-pointer items-center gap-[16px] grid grid-cols-[16px_1fr] hover:bg-[#F5F5F5] p-[6px_12px] rounded-[3px] w-full h-[30px] font-light text-[##262626] text-[#A01910] text-[14px] leading-[20px] dropdown-item delete-page-group" data-group-id="{{.Id}}" data-group-name="{{$group.GroupName}}">
+                      <img src="/public/img/delete-drop.svg" />
+                      Delete
+                      </a>
+                      </li>
+                      </ul>
+                      </div>
+                      </div>
+
+                        <div class="group-wrapper" id="grp-{{.Id}}" data-group-id="{{.Id}}">
+                            <!-- <div
+                                class="text-[#717171] text-xs font-semibold uppercase mb-1 mt-0 ml-1 mr-0 flex justify-between items-center">
+                                <a href="javascript:void(0)"
+                                    class="w-full text-xs font-semibold text-[#252525] uppercase mb-[10px] h-[30px] bg-[#F4F4F4] px-2 flex justify-between items-center  p-0 appearance-none tap-highlight-transparent cursor-pointer text-left relative flex-none border-none bg-none text-black/55 rounded-md accord-bt active hover:bg-[#0000000a]  ">
+                                    {{.GroupName}}<img src="/public/img/doc-arrow.svg" alt="arrow" class="arrow">
+                                </a>
+                            </div> -->
+                             <ul class="grp-pages">
+
+                            {{range $group.Pages}}{{$grouppage :=. }}
+
+                             <li class="doc-lst relative" draggable="true" data-id="{{.Id}}">
+                             <div class="flex items-center group">
+                             <a  href="/admin/website/pages/{{$.structuredetails.TblStructures.StructureSlug}}/{{.Slug}}/{{.Id}}" class="group-page hover:bg-[#0000000a] w-[40px] h-[30px] inline-flex items-center px-[12px] py-2 rounded-md font-normal text-sm leading-[18px] cursor-pointer page-link grow" data-slug="{{.Slug}}">
+                                <p class="overflow-hidden text-ellipsis whitespace-nowrap pr-1 pointer-events-none font-normal text-[13px] leading-[18px] text-[#616161]">
+                                    {{.Name}}</p>
+                            </a>
+                            <div class="btn-group language-group position-static opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="javascript:void(0);" type="button"
+                            class="border-0 grid place-items-center items-center gap-[5px] w-[24px] h-[24px] rounded-full hover:bg-[#F5F5F5]"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="/public/img/action-vertical.svg" alt="dropdown" class=" w-[16px] h-[16px]" />
+                            </a>
+                            <ul
+                            class="bg-[#FFF] shadow-[0px_4px_8px_0px_#00000026] p-[8px] border-0 rounded-[12px] min-w-[152px] dropdown-menu"
+                            data-popper-placement="bottom-end">
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer edit-page" data-page-id="{{.Id}}" data-pagename="{{.Name}}" data-slug="{{.Slug}}" data-type="{{.PageType}}" data-path="{{.CustomPagePath}}">
+                            <img src="/public/img/edit.svg" />Edit
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer add-child-page" data-parent-id="{{.Id}}">
+                            <img src="/public/img/page-list.svg" />Add a page inside
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a href="/admin/website/pages/clone/{{.Id}}?structureid={{$.structureid}}&groupid={{$group.Id}}" class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer " data-page-id="{{.Id}}">
+                            <img src="/public/img/copyy.svg" />Clone
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#A01910] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer delete-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/delete-drop.svg" />Delete
+                            </a>
+                            </li>
+                            </ul>
+                            </div>
+                            </div>
+                            {{if .Children}}
+                            <ul class="doc-sublist ps-3">
+                            {{range .Children}}{{$grouppages :=. }}
+                            <li class="doc-lst relative" draggable="true" data-id="{{.Id}}">
+                            <div class="flex items-center group">
+                            <a  href="/admin/website/pages/{{$.structuredetails.TblStructures.StructureSlug}}/{{$grouppage.Slug}}/{{.Slug}}/{{.Id}}" class="group-page hover:bg-[#0000000a] w-[40px] h-[30px] inline-flex items-center px-[12px] py-2 rounded-md font-normal text-sm leading-[18px] cursor-pointer page-link grow" data-slug="{{.Slug}}">
+                                <p class="overflow-hidden text-ellipsis whitespace-nowrap pr-1 pointer-events-none font-normal text-[13px] leading-[18px] text-[#616161]">
+                                    {{.Name}}</p>
+                            </a>
+                            <div class="btn-group language-group position-static opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="javascript:void(0);" type="button"
+                            class="border-0 grid place-items-center items-center gap-[5px] w-[24px] h-[24px] rounded-full hover:bg-[#F5F5F5]"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="/public/img/action-vertical.svg" alt="dropdown" class=" w-[16px] h-[16px]" />
+                            </a>
+                            <ul
+                            class="bg-[#FFF] shadow-[0px_4px_8px_0px_#00000026] p-[8px] border-0 rounded-[12px] min-w-[152px] dropdown-menu"
+                            data-popper-placement="bottom-end">
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer edit-page" data-page-id="{{.Id}}" data-pagename="{{.Name}}" data-slug="{{.Slug}}" data-type="{{.PageType}}" data-path="{{.CustomPagePath}}">
+                            <img src="/public/img/edit.svg" />Edit
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer add-child-page" data-parent-id="{{.Id}}">
+                            <img src="/public/img/page-list.svg" />Add a page inside
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a href="/admin/website/pages/clone/{{.Id}}?structureid={{$.structureid}}&groupid={{$group.Id}}" class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer clone-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/copyy.svg" />Clone
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#A01910] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer delete-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/delete-drop.svg" />Delete
+                            </a>
+                            </li>
+                            </ul>
+                            </div>
+                            </div>
+                        </li>
+                        {{if .Children}}
+                        <ul class="doc-sublist ps-3">
+                             {{range .Children}}
+                            <li class="doc-lst relative" draggable="true" data-id="{{.Id}}">
+                            <div class="flex items-center group">
+                            <a  href="/admin/website/pages/{{$.structuredetails.TblStructures.StructureSlug}}/{{$grouppage.Slug}}/{{$grouppages.Slug}}/{{.Slug}}/{{.Id}}" class="group-page hover:bg-[#0000000a] w-[40px] h-[30px] inline-flex items-center px-[12px] py-2 rounded-md font-normal text-sm leading-[18px] cursor-pointer page-link grow" data-slug="{{.Slug}}">
+                                <p class="overflow-hidden text-ellipsis whitespace-nowrap pr-1 pointer-events-none font-normal text-[13px] leading-[18px] text-[#616161]">
+                                    {{.Name}}</p>
+                            </a>
+                            <div class="btn-group language-group position-static opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="javascript:void(0);" type="button"
+                            class="border-0 grid place-items-center items-center gap-[5px] w-[24px] h-[24px] rounded-full hover:bg-[#F5F5F5]"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="/public/img/action-vertical.svg" alt="dropdown" class=" w-[16px] h-[16px]" />
+                            </a>
+                            <ul
+                            class="bg-[#FFF] shadow-[0px_4px_8px_0px_#00000026] p-[8px] border-0 rounded-[12px] min-w-[152px] dropdown-menu"
+                            data-popper-placement="bottom-end">
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer edit-page" data-page-id="{{.Id}}" data-pagename="{{.Name}}" data-slug="{{.Slug}}" data-type="{{.PageType}}" data-path="{{.CustomPagePath}}">
+                            <img src="/public/img/edit.svg" />Edit
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer add-child-page" data-parent-id="{{.Id}}">
+                            <img src="/public/img/page-list.svg" />Add a page inside
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a  href="/admin/website/pages/clone/{{.Id}}?structureid={{$.structureid}}&groupid={{$group.Id}}" class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#282322] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer clone-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/copyy.svg" />Clone
+                            </a>
+                            </li>
+                            <li class="mb-[2px] last-of-type:mb-[0]">
+                            <a class="dropdown-item gap-[16px] items-center text-[13px] font-light grid grid-cols-[16px_1fr] leading-[18px] text-[#A01910] p-[6px_12px] block rounded hover:bg-[#F5F5F5] cursor-pointer delete-page" data-page-id="{{.Id}}">
+                            <img src="/public/img/delete-drop.svg" />Delete
+                            </a>
+                            </li>
+                            </ul>
+                            </div>
+                            </div>
+                        </li>
+                        {{end}}
+                       </ul> 
+                        {{end}}
+                            {{end}}
+                            </ul>
+                            {{end}}
+                        </li>
+                        {{end}}
+                        </ul>
+
+                            <!-- <ul class="ps-3">
+                                <li class=" doc-lst  relative">
+                                    <div>
+                                        <a class=" group w-full h-[30px] inline-flex items-center px-[10px] rounded-md font-normal text-sm leading-[18px] cursor-pointer "
+                                            href="javascript:void(0)">                                            
+                                            <p class="overflow-hidden text-ellipsis whitespace-nowrap pr-1 pointer-events-none font-normal text-[13px] leading-[18px]
+                                             text-[#616161]">
+                                                Sub Page 1</p>
+                                        </a>
+                                    </div>
+                                </li>
+                                <li class=" doc-lst  relative ps-3">
+                                    <div>
+                                        <a class=" group w-full h-[30px] inline-flex items-center px-[10px] rounded-md font-normal text-sm leading-[18px] cursor-pointer "
+                                            href="javascript:void(0)">                                            
+                                            <p class="overflow-hidden text-ellipsis whitespace-nowrap pr-1 pointer-events-none font-normal text-[13px] leading-[18px]
+                                             text-[#616161]">
+                                                Sub Page 2</p>
+                                        </a>
+                                    </div>
+                                </li>
+
+                                
+                            </ul> -->
+                        </div>
+                        {{end}}
+
+              
+
+
+                    <div class="mb-[16px] max-sm:mb-[5px] ">
+                    </div>
+
+                    
+
+                </div>
+            </div>
+        </aside>
+
+        <section
+            class="  max-md:ms-0  max-md:max-w-full  w-full max-w-[calc(100%-232px)] ml-auto min-h-screen">
+            <div class="flex border-b border-solid border-[#E8E8E8] max-md:flex-col">
+                        <div
+                            class="w-full flex gap-[20px] items-center p-[10px_10px_10px_16px] xl:p-[10px_10px_10px_24px] max-lg:flex-col max-lg:items-start">
+                            <div>
+                                <div class="pr-[1.25rem]">
+                                    <div class="flex justify-center items-center gap-2 flex-wrap" id="pageBreadcrumb">
+                                        <a class="text-xs text-[#757575] font-light hover:text-[#202124] hover:underline line-clamp-1"
+                                            href="/admin">Home</a>
+                                        <span> <img src="/public/img/caret-right.svg" alt=""> </span>
+                                        <a class="text-xs text-[#757575] font-light hover:text-[#202124] hover:underline line-clamp-1"
+                                            href="/admin/website/pages/">Page</a>
+                                        <span> <img src="/public/img/caret-right.svg" alt=""> </span>
+                                        <a class="text-xs text-[#757575] font-light hover:text-[#202124] hover:underline line-clamp-1"
+                                            href="javascript:void(0)" id="breadcrumbStructure"></a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                    <div
+                        class="border-b border-solid border-[#E8E8E8] flex sm:items-center justify-between p-[10px_16px] xl:px-[24px] xl:pt-[20px] xl:pb-[14px] bg-white max-sm:flex-col gap-3 ">
+                        <div class="flex flex-col items-start gap-[10px] flex-grow">
+
+                            <div class="flex flex-row items-center gap-[8px] flex-wrap" id="pageHierarchy">
+                                <img src="/public/img/home-icon.svg" alt="">
+                                <!-- <span class="text-[14px] sm:text-[16px] leading-[20px] font-500 text-[#202124]">Home
+                                    Page</span> -->
+                                <!-- <img src="/public/img/home-sub-icon.svg" alt="" id="pageHierarchySep"> -->
+                            </div>
+                            <div class="flex flex-row items-center gap-[4px]">
+                                <img src="/public/img/create-date.svg" alt="">
+                                <span class="text-[12px] leading-[15px] font-300 text-[#757575]">Created
+                                    date:</span>
+                                <span class="text-[12px] leading-[15px] font-300 text-[#757575]">{{.PageDetail.CreatedDate}}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-row items-center gap-[10px] shrink-0">
+                            {{if ne .PageDetail.PageType "block-page"}}
+                            <a href=""
+                                class="group flex flex-row justify-center items-center px-[16px] py-[8px] gap-[4px] h-[34px] bg-[#F7F7F5] border border-[#EAEAEA] rounded-[1px] cursor-pointer box-border transition-all duration-300 hover:bg-[#efefed] hover:border-[#D5D5D5]" id="page-preview" target="_blank">
+
+                                <img src="/public/img/preview-icon.svg" alt="" class="transition-transform duration-300 ">
+
+                                <span
+                                    class="text-[14px] leading-[18px] font-500 text-[#252525] transition-colors duration-300 group-hover:text-black">
+                                    Visit
+                                </span>
+                            </a>
+                            {{end}}
+                            <a href="javascript:void(0)" id="pagesave"
+                                class="flex flex-row justify-center items-center px-[16px] py-[8px] h-[34px] bg-[#10A37F] rounded-[1px] cursor-pointer hover:bg-[#0e8f6f] transition-colors box-border font-inter">
+                                <span class="text-[14px] leading-[17px] font-500 text-white">Save</span>
+                            </a>
+                        </div>
+
+                    </div>
+
+            <div class=" max-sm:h-fit h-full ">                
+
+                <div class=" @container setConatiner overflow-hidden ">
+
+
+                    <div class="flex border-b border-solid border-[#E8E8E8] max-md:flex-col">
+                        <!-- <div
+                            class="w-full flex justify-between gap-[20px] items-center p-[30px_24px_20px_24px] max-lg:flex-col max-lg:p-[16px] max-lg:items-start">
+
+
+                            <div>
+                                <div class="pr-[1.25rem]">
+                                    <h2
+                                        class="mb-[10px] font-bold text-[#202124] text-[24px] leading-[20px] whitespace-nowrap">
+                                        {{.structuredetails.TblStructures.StructureName}}</h2>
+                                    <div class="flex justify-center items-center gap-2">
+                                        <a class="text-xs text-[#757575] font-light hover:underline" href="/">Home</a>
+                                        <span> <img src="/public/img/caret-right.svg" alt=""> </span>
+                                        <a class="text-xs text-[#757575] font-light hover:underline" href="/admin/website/pages/">{{.structuredetails.TblStructures.StructureSlug}}</a>
+                                        <span> <img src="/public/img/caret-right.svg" alt=""> </span>
+                                        <p class="text-xs text-[#202124] font-normal pagenamebread"></p>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="flex justify-between gap-3 items-center">
+
+                            <p class="text-[14px]">Create on : <span >{{.PageDetail.CreatedDate}}</span></p>
+                            
+                            <a href=""
+            class="ms-auto flex justify-center place-items-center max-sm:p-[7px] px-[16px] py-[7px] rounded-[4px] w-fit h-[32px] font-normal text-[14px] border border-rose-800 text-[#717171] hover:text-[#717171] hover:bg-[#F5F5F5] text-center leading-tight tracking-[0.7px] whitespace-nowrap"
+            id="page-preview" target="_blank"><span class="">Visit</span></a>
+                            <a href="javascript:void(0)" id="pagesave"
+                                class="ms-auto flex justify-center place-items-center bg-[#10A37F] hover:bg-[#148569] max-sm:p-[7px] px-[16px] py-[7px] rounded-[4px] w-fit h-[32px] font-normal text-[14px] text-white text-center leading-tight tracking-[0.7px] whitespace-nowrap">
+                                <span class="">Save</span></a>
+                                </div>
+                        </div> -->
+                    </div>
+<div class="header-rht">
+    <div class="flex justify-end">
+ <a href="javascript:void(0);" class=" z-[999] fixed tabclose1 w-[34px] h-[34px] grid place-items-center hover:bg-[#F5F5F5] rounded-[4px]">
+                                <img src="/public/img/Group 17666.svg" alt="SEO">
+                            </a>
+                            </div>
+
+                <div
+                    class="group-hover/item:bg-[#F5F9FF] top-[90px] right-0 z-[999] fixed bg-white min-w-[378px] max-sm:min-w-full max-w-[378px] h-[100vh] transform transition-all duration-300 ease-in-out editor-tabs shadow-[-2px_0px_6px_0px_#0000000D] translate-x-full">
+
+                    <a href="javascript:void(0);"
+                        class="tabclose2 hidden  absolute left-[-34px] top-[0px] w-[34px] h-[34px] grid place-items-center  ">
+                        <img src="/public/img/Group 17720.svg" class="" alt="close">
+                    </a>
+
+                    <div class="editor-tab-lnk bg-white ">
+                        <ul class="nav nav-tabs border-b border-[#EDEDED] px-[16px]" role="tablist">
+                            <li><a href="#seo" data-bs-toggle="tab"
+                                    class="tab-togg4 text-[12px] font-normal leading-[17.5px] pt-[12px] pb-[12px] px-[12px] relative grid place-items-center text-[#717171] hover:text-[#717171] active"
+                                    aria-selected="true" role="tab">SEO</a>
+                            </li>
+                        </ul>
+
+                    </div>
+
+
+                    <div class="tab-content bg-white">
+
+                        <div class="scrollbar-thin p-[16px] tab-pane fade active show" id="seo" role="tabpanel">
+                            <div class="mb-[16px]">
+
+
+                                <label for=""
+                                    class=" relative text-[14px] font-normal leading-[17px] text-[#152027] flex items-center gap-[6px]">Meta
+                                    Title
+
+
+                                    <div class="cursor-pointer group">
+                                        <img src="/public/img/inputdesc.svg" alt="">
+                                        <p
+                                            class=" hidden group-hover:block absolute left-0 w-[350px] mb-[6px] bottom-full bg-[#F5F5F5] p-[6px_12px] rounded-[4px] text-[10px] font-normal leading-[12px] text-[#262626] !z-[10]">
+                                            SEO title for your entry. This title appears on search engine results and
+                                            should be
+                                            within 60 characters for optimal SEO.Meta</p>
+                                    </div>
+                                </label>
+                                <input type="text" placeholder="Enter Title" id="metatitle" value="{{.PageDetail.MetaTitle}}"
+                                    class="[&amp;+label]:text-[#F26674] [&amp;+label]:font-normal [&amp;+label]:text-xs bg-[#F7F7F5] p-[8px_12px] rounded-[4px] text-[14px] font-normal leading-[17.5px] tracking-[0.005em] border-none outline-none h-[34px] block w-full  placeholder:text-[#B2B2B2]">
+                            </div>
+                            <div class="mb-[16px]">
+
+
+                                <label for=""
+                                    class=" relative text-[14px] font-normal leading-[17px] text-[#152027] flex items-center gap-[6px]">Meta
+                                    Descrition
+
+
+                                    <div class="cursor-pointer group">
+                                        <img src="/public/img/inputdesc.svg" alt="">
+                                        <p
+                                            class=" hidden group-hover:block absolute left-0 w-[350px] mb-[6px] bottom-full bg-[#F5F5F5] p-[6px_12px] rounded-[4px] text-[10px] font-normal leading-[12px] text-[#262626]">
+                                            Summary of your entry that appears in search engine results. Keep it within
+                                            150
+                                            characters to improve search visibility.</p>
+                                    </div>
+                                </label>
+                                <textarea placeholder="Enter Text" id="metadesc" value="{{.PageDetail.MetaDescription}}"
+                                    class="[&amp;+label]:text-[#F26674] [&amp;+label]:font-normal [&amp;+label]:text-xs rounded-[4px]  bg-[#F7F7F5] border border-[#EDEDED] p-[8px_12px] rounded-[4px] text-[14px] font-normal leading-[17.5px] tracking-[0.005em] border-none outline-none h-[120px] resize-none block w-full  placeholder:text-[#B2B2B2]">{{.PageDetail.MetaDescription}}</textarea>
+                            </div>
+                            <div class="mb-[16px]">
+                                <label for=""
+                                    class=" relative text-[14px] font-normal leading-[17px] text-[#152027] flex items-center gap-[6px]">Keywords
+
+
+                                    <div class="cursor-pointer group">
+                                        <img src="/public/img/inputdesc.svg" alt="">
+                                        <p
+                                            class=" hidden group-hover:block absolute left-0 w-[350px] mb-[6px] bottom-full bg-[#F5F5F5] p-[6px_12px] rounded-[4px] text-[10px] font-normal leading-[12px] text-[#262626]">
+                                            Add relevant keywords separated by commas to help search engines understand
+                                            the
+                                            content of your entry and improve ranking.</p>
+                                    </div>
+                                </label>
+                                <input type="text" placeholder="Keywords" id="metakey" value="{{.PageDetail.MetaKeywords}}"
+                                    class="bg-[#F7F7F5] p-[8px_12px] rounded-[4px] text-[14px] font-normal leading-[17.5px] tracking-[0.005em] border-none outline-none h-[34px] block w-full placeholder:text-[#B2B2B2]  ">
+                            </div>
+                            <div class="mb-[16px]">
+
+                                <input type="hidden" placeholder="Enter Slug" id="metaslug" value="{{.PageDetail.Slug}}"
+                                    class="bg-[#F7F7F5] p-[8px_12px] rounded-[4px] text-[14px] font-normal leading-[17.5px] tracking-[0.005em] border-none outline-none h-[34px] block w-full  placeholder:text-[#B2B2B2]">
+
+                                </div>
+
+
+                        </div>
+                    </div>
+
+                </div>
+
+</div>
+                </div>
+
+                <section class="m-[16px] lg:m-[0_24px_0] min-h-[calc(100vh-125px)] bg-[#FAFAFA] flex flex-col py-6">
+
+                    <!-- <div class="bg-white w-full p-6 md:p-[58px_80px]">
+                        <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-6 lg:gap-12 mb-16">
+                            <div class="max-w-xl">
+                                <span class="inline-block bg-[#EEDDFF] text-[#762DC0] text-xs font-medium px-3 py-1 rounded-full mb-3">
+                                    Features
+                                </span>
+                                <h1 class="text-[24px] md:text-[28px] font-semibold tracking-tight text-[#120B14] leading-tight">
+                                    Network Infrastructure<br class="hidden md:inline"/> Management
+                                </h1>
+                            </div>
+                            <div class="max-w-xl lg:pt-10">
+                                <p class="text-[#151618CC] font-normal leading-relaxed text-sm md:text-base">
+                                    Network Infrastructure Management ensure efficient network operation through design, implementation, maintenance, and proactive monitoring to support business continuity
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            
+                            <div class="border border-[#e5e7eb] rounded-xl p-6 bg-white  transition-shadow duration-300">
+                                <div class="w-[18px] flex items-center justify-center mb-[12px]">
+                                    <img src="/public/img/checkbox-multiple-blank-fill-purple.svg" alt="">
+                                </div>
+                                <h3 class="text-xl font-semibold text-[#120B14] mb-2">Cloud Service</h3>
+                                <p class="text-[#1516188F] font-medium text-xs leading-relaxed">
+                                    Provide scalable cloud solution for storage computing, and applications.
+                                </p>
+                            </div>
+
+                            <div class="border border-[#e5e7eb] rounded-xl p-6 bg-white  transition-shadow duration-300">
+                                <div class="w-[18px] flex items-center justify-center mb-[12px]">
+                                    <img src="/public/img/checkbox-multiple-blank-fill-orange.svg" alt="">
+                                </div>
+                                <h3 class="text-xl font-semibold text-[#120B14] mb-2">Cyber Security</h3>
+                                <p class="text-[#1516188F] font-medium text-xs leading-relaxed">
+                                    Provide scalable cloud solution for storage computing, and applications.
+                                </p>
+                            </div>
+
+                            <div class="border border-[#e5e7eb] rounded-xl p-6 bg-white  transition-shadow duration-300 md:col-span-2 lg:col-span-1">
+                                <div class="w-[18px] flex items-center justify-center mb-[12px]">
+                                    <img src="/public/img/checkbox-multiple-blank-fill-green.svg" alt="">
+                                </div>
+                                <h3 class="text-xl font-semibold text-[#120B14] mb-2">Data Analytics</h3>
+                                <p class="text-[#1516188F] font-medium text-xs leading-relaxed">
+                                    Provide scalable cloud solution for storage computing, and applications.
+                                </p>
+                            </div>
+
+                        </div>
+                    </div> -->
+
+                    
+
+                    <!-- <div class="flex w-full p-10"> -->
+                        <!-- <a href="#addnotes" data-bs-toggle="modal" class="w-full flex justify-center items-center border !border-dashed border-[#BCBCBC] rounded-xl bg-[#F0F0F0] h-[80px] gap-2 text-base font-normal text-[#575757]"> 
+                            <img src="/public/img/plus.svg" alt="" class="w-[14px] opacity-55"> Add New Section </a> -->
+{{ if and (eq (len .structuredetails.Pages) 0) (eq (len .structuredetails.PageGroups) 0) }}
+     <div class="max-w-sm m-auto text-center flex flex-col gap-4">
+                        <img src="/public/img/add-page-lg.svg" alt="" class="w-[58px] mx-auto">
+                        <h3 class="text-[22px] font-medium text-black">Create your first page group</h3>
+                        <p class="text-base font-light text-[#757575]">Organize related pages into groups to keep this page structure easy to manage.</p>
+                        <a href="#"  data-bs-toggle="modal" data-bs-target="#addnotes"
+                                class=" mx-auto flex justify-center place-items-center gap-2 bg-[#10A37F] hover:bg-[#148569] max-sm:p-[7px] px-[16px] py-[7px] rounded-[4px] w-fit h-[40px] font-normal text-[14px] text-white text-center leading-tight tracking-[0.7px] whitespace-nowrap">
+                                <img src="/public/img/add-white.svg" alt="">
+                                <span class="">Create Page Group</span></a>
+                    </div>
+                    {{else if or (eq .PageDetail.PageType "static-page") (eq .PageDetail.PageType "landing-page")}}
+                    <div></div>
+                    {{else}}
+                            <spurt-editor id="spurt-editor" block="{{.blocks}}" defaultblock="{{.defaultblocks}}" publicdata="{{.publicdata}}" mode={{.Mode}}
+                widgetlist="{{.widgetlist}}" widgetblock="{}" storagepath="{{.Storagepath}}" uploadurl="{{.uploadurl}}"
+                content="{{.PageDetail.PageDescription}}" blockurl="{{.BlockURL}}" templateblock="{{.blocks}}" template="{{.TemplateName}}">
+            </spurt-editor>
+                    <!-- </div> -->
+
+               {{end}}
+
+                </section>
+
+
+            </div>
+
+
+        </section>
+
+    </main>
+
+    <!-- Add Notes modal -->
+   <div class="modal fade" id="addnotes" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered lg:w-full max-w-[577px]">
+        <div class="modal-content p-[30px] rounded-[8px] max-md:p-[16px]">
+        <div class="modal-body p-0">
+            <form method="post" action="/admin/website/pages/savepagegroup" id="addpagrouppagegrp">
+                 <input type="hidden" name="csrf" value="{{.csrf}}">
+                 <input type="hidden" id="structureid" name="structureid" value="{{.structureid}}">
+            <h5 class="text-[20px] font-medium leading-[25px] text-[#252525] mb-[30px]" id="exampleModalLabel">Create Group</h5>
+            <div class="mb-4">
+                <label for="" class="text-sm font-normal leading-[20px] text-[#252525] mb-[4px] block w-full">Title</label>
+                <p class="text-[13px] font-light text-[#616161] mb-1">Describe the group content for your reader and also improved SEO</p>
+                <input placeholder="Give your notes here" name="groupname" id="groupname" class="h-[38px] p-[15px_16px] border-[1px] border-solid border-[#F0F0F0] placeholder:text-[#8A8A8A] text-sm font-light w-full block rounded-[8px]" />
+            </div>
+            <div class="mb-4">
+                <label for="" class="text-sm font-normal leading-[20px] text-[#252525] mb-[4px] block w-full">Slug</label>
+                <input type="hidden" id="group_id" value="">
+                <input type="hidden" name="id" id="pagegroup_id" value="">
+                <div class="relative">
+                    <span class="absolute left-0 top-0 w-[36px] h-full border-r border-[#F0F0F0] flex justify-center items-center text-sm font-light text-[#939190]"> / </span>
+                    <input placeholder="Give your notes here" name="groupslug" id="groupslug" class="h-[38px] p-[15px_16px_15px_48px] border-[1px] border-solid border-[#F0F0F0] placeholder:text-[#8A8A8A] text-sm font-light w-full block rounded-[8px]" />
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-[8px] border-t-0 justify-end mt-[30px]">
+            <button type="button" class="text-[14px] font-normal leading-[18px] text-[#252525] p-[8px_16px] border-[1px] border-solid border-[#EFEFEF] bg-[#F7F7F5] rounded hover:bg-[#FAFEFD] hover:border-[#10A37F]"  data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="text-[14px] font-normal leading-[18px] p-[8px_16px]  text-white bg-[#10A37F] rounded hover:bg-[#148569]" >Save</button>
+        </form>
+        </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- add new page -->
+
+    <div class="modal  fade" id="choosepage" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog"
+    aria-labelledby="modalTitleId" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable  modal-dialog-centered max-w-[710px] " role="document">
+
+
+        <div class="modal-content border-0">
+            <input type="hidden" class="pagetype" value="editor-page">
+            <input type="hidden" name="page_id" id="page_id" value="">
+            <input type="hidden" id="parent_page_id" value="">
+            <div class="modal-header p-[30px_30px_15px_30px] max-lg:p-[16px] border-b-0">
+                <h3 class="pagetitle text-[20px] leading-[25px] font-medium text-[#252525]">Add New Page</h3>
+            </div>
+            <div class="modal-body p-[15px_30px_10px_30px] max-lg:p-[16px]">
+                <ul class="nav nav-tabs mb-[20px] border-b-0 gap-[30px]" id="myTab" role="tablist">
+                    <li class="dynamicradio nav-item" role="presentation">
+                        <button class="nav-lik active" id="home-tab" data-bs-toggle="tab"
+                            data-bs-target="#home-tab-pane" type="button" role="tab" aria-controls="home-tab-pane"
+                            aria-selected="true">
+                            <input type="radio" name="radio" id="radio" class="hidden peer/member" checked>
+
+                            <label for="radio"
+                                class=" relative cursor-pointer flex gap-[8px] items-center mb-0 text-sm font-light text-[#252525] peer-checked/member:text-[#252525] tracking-[0.005em]
+                                before:bg-transparent before:w-[20px] before:h-[20px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/radio-unchecked.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked/member:before:bg-[url('/public/img/radio-checked-green.svg')]  ">Editor
+                                Page</label>
+                        </button>
+                    </li>
+                    <li class="staticradio nav-item" role="presentation">
+                        <button class="nav-lik" id="home-tab" data-bs-toggle="tab"
+                            data-bs-target="#home-tab-pane" type="button" role="tab" aria-controls="home-tab-pane"
+                            aria-selected="true">
+                            <input type="radio" name="radio" id="radio1" class="hidden peer/public">
+
+                            <label for="radio1"
+                                class="relative cursor-pointer flex gap-[8px] items-center mb-0 text-sm font-light text-[#252525] peer-checked/public:text-[#252525]  tracking-[0.005em]
+                                before:bg-transparent before:w-[20px] before:h-[20px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/radio-unchecked.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked/public:before:bg-[url('/public/img/radio-checked-green.svg')]  ">Static
+                                page</label>
+                        </button>
+                    </li>
+
+                      <li class="landingradio nav-item" role="presentation">
+                        <button class="nav-lik " id="home-tab" data-bs-toggle="tab"
+                            data-bs-target="#home-tab-pane" type="button" role="tab" aria-controls="home-tab-pane"
+                            aria-selected="true">
+                            <input type="radio" name="radio" id="radiolanding" class="hidden peer/public">
+
+                            <label for="radiolanding"
+                                class="relative cursor-pointer flex gap-[8px] items-center mb-0 text-sm font-light text-[#252525] peer-checked/public:text-[#252525]  tracking-[0.005em]
+                                before:bg-transparent before:w-[20px] before:h-[20px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/radio-unchecked.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked/public:before:bg-[url('/public/img/radio-checked-green.svg')]  ">Landing
+                                page</label>
+                        </button>
+                    </li>
+                  <li class="blockradio nav-item" role="presentation">
+                        <button class="nav-lik " id="home-tab" data-bs-toggle="tab"
+                            data-bs-target="#home-tab-pane" type="button" role="tab" aria-controls="home-tab-pane"
+                            aria-selected="true">
+                            <input type="radio" name="radio" id="radioblock" class="hidden peer/public">
+
+                            <label for="radioblock"
+                                class="relative cursor-pointer flex gap-[8px] items-center mb-0 text-sm font-light text-[#252525] peer-checked/public:text-[#252525]  tracking-[0.005em]
+                                before:bg-transparent before:w-[20px] before:h-[20px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/radio-unchecked.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked/public:before:bg-[url('/public/img/radio-checked-green.svg')]  ">Block
+                                page</label>
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade show active" id="home-tab-pane" role="tabpanel" aria-labelledby="home-tab"
+                        tabindex="0">
+                        <div class="flex flex-col gap-[10px] mb-[14px]">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Page
+                                Name</label>
+
+                            <input type="text" name="dynamicpage_name"
+                                class="dynamicpage_name rounded-[8px] p-[12px_16px] placeholder:text-[#B2B2B2] h-[48px] bg-white border border-[#EDEDED] text-bold-black placeholder:text-[#757575] text-sm leading-[18px] font-light w-full"
+                                placeholder="Eg: home page, featured page" id="dynamicpage_name">
+                            <p class="dynamicnameerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Enter Page Name</p>
+
+                        </div>
+                          <div class="flex flex-col gap-[10px] mb-[14px] slugdiv">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Page
+                                Slug</label>
+
+                            <input type="text" name="dynamicpage_slug"
+                                class="dynamicpage_slug rounded-[8px] p-[12px_16px] placeholder:text-[#B2B2B2] h-[48px] bg-white border border-[#EDEDED] text-bold-black placeholder:text-[#757575] text-sm leading-[18px] font-light w-full"
+                                placeholder="Enter Page Slug" id="dynamicpage_slug">
+                            <p class="dynamicslugerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Enter Page Slug</p>
+
+                        </div>
+                         <input type="hidden" class="selectpage" value="">
+                         <input type="hidden" name="csrf" value="{{.csrf}}">
+                          <div class="flex flex-col gap-[10px] staticpagedropdown hidden">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Choose Page</label>
+
+                            <div class="dropdown w-full">
+                               
+
+                                <a type="button"
+                                    class="border border-[#E6E6E6] rounded-[8px] p-[6px_10px] h-[48px] text-[14px] font-light leading-[15px] flex items-center space-x-[10px] justify-between"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    <input type="text"
+                                        class="customselectpage pagepath !border-none text-sm leading-[18px] font-light text-[#8A8A8A] block w-full"
+                                        placeholder="Select Page" />
+                                    <img src="/public/img/drop-arrow-down.svg" alt="" class="w-[9px]">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end w-full  h-[180px] overflow-auto rounded-[8px] border border-solid border-[#E6E6E6] shadow-[0px_1px_10px_0px_#00000014] !mt-[8px] p-[0]"
+                                    style="">
+                                    {{range .custompagelist}}
+
+                                    <div class="flex items-center hover:bg-[#F5F5F5]">
+                                        <a href="javascript:void(0)" data-name="{{.}}" id="categoryclick"
+                                            class="text-[14px] grow font-light leading-[15px] text-[#282322] p-[16px_20px] block">{{.}}</a>
+                                    </div>
+
+                                    {{end}}
+                                    <!-- <div class="flex items-center hover:bg-[#F5F5F5]">
+                                        <a href=""
+                                            class="text-[14px] grow font-light leading-[15px] text-[#282322] p-[16px_20px] block">Ecommerce</a>
+                                    </div>
+                                    <div class="flex items-center hover:bg-[#F5F5F5]">
+                                        <a href=""
+                                            class="text-[14px] grow font-light leading-[15px] text-[#282322] p-[16px_20px] block">Knowledge
+                                            base</a>
+                                    </div> -->
+                                </div>
+
+                            </div>
+                             <p class="customchooseerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Select Custom Page </p>
+                            <p class="text-[11px] leading-[14px] font-light text-[#757575]">Add the custom-page of a webpage
+                                created outside SpurtCMS. It will appear on your site but cannot be edited here.</p>
+
+                        </div>
+                           <div class="flex flex-col gap-[10px] landingpagedropdown hidden">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Choose Page</label>
+
+                            <div class="dropdown w-full">
+
+                                <a type="button"
+                                    class="border border-[#E6E6E6] rounded-[8px] p-[6px_10px] h-[48px] text-[14px] font-light leading-[15px] flex items-center space-x-[10px] justify-between"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    <input type="text"
+                                        class="landingselectpage pagepath !border-none text-sm leading-[18px] font-light text-[#8A8A8A] block w-full"
+                                        placeholder="Select Page" />
+                                    <img src="/public/img/drop-arrow-down.svg" alt="" class="w-[9px]">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end w-full  h-[180px] overflow-auto rounded-[8px] border border-solid border-[#E6E6E6] shadow-[0px_1px_10px_0px_#00000014] !mt-[8px] p-[0]"
+                                    style="">
+                                    {{range .landingpagelist}}
+
+                                    <div class="flex items-center hover:bg-[#F5F5F5]">
+                                        <a href="javascript:void(0)" data-name="{{.}}" id="categoryclick"
+                                            class="text-[14px] grow font-light leading-[15px] text-[#282322] p-[16px_20px] block">{{.}}</a>
+                                    </div>
+
+                                    {{end}}
+                             
+                                </div>
+
+                            </div>
+                             <p class="customchooseerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Select Custom Page </p>
+                            <p class="text-[11px] leading-[14px] font-light text-[#757575]">Add the custom-page of a webpage
+                                created outside SpurtCMS. It will appear on your site but cannot be edited here.</p>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="profile-tab-pane" role="tabpanel" aria-labelledby="profile-tab"
+                        tabindex="0">
+                        <div class="flex flex-col gap-[10px] mb-[14px]">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Page Name</label>
+
+                            <input type="text" name="customepage_name"
+                                class="customepage_name rounded-[8px] p-[12px_16px] placeholder:text-[#B2B2B2] h-[48px] bg-white border border-[#EDEDED] text-bold-black placeholder:text-[#757575] text-sm leading-[18px] font-light w-full"
+                                placeholder="Enter Page Name">
+                            <p class="customnameerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Enter Page Name</p>
+                        </div>
+                         <div class="flex flex-col gap-[10px] mb-[14px]">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Page Slug</label>
+
+                            <input type="text" name="customepage_slug"
+                                class="customepage_slug rounded-[8px] p-[12px_16px] placeholder:text-[#B2B2B2] h-[48px] bg-white border border-[#EDEDED] text-bold-black placeholder:text-[#757575] text-sm leading-[18px] font-light w-full"
+                                placeholder="Enter Page Slug">
+                            <p class="customslugerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Enter Page Slug</p>
+                        </div>
+                        <div class="flex flex-col gap-[10px]">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Choose Page</label>
+
+                            <div class="dropdown w-full">
+
+                                <a type="button"
+                                    class="border border-[#E6E6E6] rounded-[8px] p-[6px_10px] h-[48px] text-[14px] font-light leading-[15px] flex items-center space-x-[10px] justify-between"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    <input type="text"
+                                        class="selectpagee !border-none text-sm leading-[18px] font-light text-[#8A8A8A] block w-full"
+                                        placeholder="Select Page" />
+                                    <img src="/public/img/drop-arrow-down.svg" alt="" class="w-[9px]">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end w-full rounded-[8px] border border-solid border-[#E6E6E6] shadow-[0px_1px_10px_0px_#00000014] !mt-[8px] p-[0]"
+                                    style="">
+                                    {{range .custompagelist}}
+
+                                    <div class="flex items-center hover:bg-[#F5F5F5]">
+                                        <a href="javascript:void(0)" data-name="{{.}}" id="categoryclick"
+                                            class="text-[14px] grow font-light leading-[15px] text-[#282322] p-[16px_20px] block">{{.}}</a>
+                                    </div>
+
+                                    {{end}}
+                                    <!-- <div class="flex items-center hover:bg-[#F5F5F5]">
+                                        <a href=""
+                                            class="text-[14px] grow font-light leading-[15px] text-[#282322] p-[16px_20px] block">Ecommerce</a>
+                                    </div>
+                                    <div class="flex items-center hover:bg-[#F5F5F5]">
+                                        <a href=""
+                                            class="text-[14px] grow font-light leading-[15px] text-[#282322] p-[16px_20px] block">Knowledge
+                                            base</a>
+                                    </div> -->
+                                </div>
+
+                            </div>
+                             <p class="customchooseerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Select Custom Page </p>
+                            <p class="text-[11px] leading-[14px] font-light text-[#757575]">Add the custom-page of a webpage
+                                created outside SpurtCMS. It will appear on your site but cannot be edited here.</p>
+
+                        </div>
+                    </div>
+                      <div class="tab-pane fade" id="landingpage-tab" role="tabpanel" aria-labelledby="landing-page"
+                        tabindex="0">
+                        <div class="flex flex-col gap-[10px] mb-[14px]">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Page Name</label>
+
+                            <input type="text" name="landingpage_name"
+                                class="landingpage_name rounded-[8px] p-[12px_16px] placeholder:text-[#B2B2B2] h-[48px] bg-white border border-[#EDEDED] text-bold-black placeholder:text-[#757575] text-sm leading-[18px] font-light w-full"
+                                placeholder="Enter Page Name">
+                            <p class="landingnameerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Enter Page Name</p>
+                        </div>
+                         <div class="flex flex-col gap-[10px] mb-[14px]">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Page Slug</label>
+
+                            <input type="text" name="landingpage_slug"
+                                class="landingpage_slug rounded-[8px] p-[12px_16px] placeholder:text-[#B2B2B2] h-[48px] bg-white border border-[#EDEDED] text-bold-black placeholder:text-[#757575] text-sm leading-[18px] font-light w-full"
+                                placeholder="Enter Page Slug">
+                            <p class="landingslugerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Enter Page Slug</p>
+                        </div>
+                        <div class="flex flex-col gap-[10px]">
+                            <label class="text-[#252525] text-sm leading-[18px] font-medium">Choose Page</label>
+
+                            <div class="dropdown w-full">
+
+                                <a type="button"
+                                    class="border border-[#E6E6E6] rounded-[8px] p-[6px_10px] h-[48px] text-[14px] font-light leading-[15px] flex items-center space-x-[10px] justify-between"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    <input type="text"
+                                        class="selectpagee !border-none text-sm leading-[18px] font-light text-[#8A8A8A] block w-full"
+                                        placeholder="Select Page" />
+                                    <img src="/public/img/drop-arrow-down.svg" alt="" class="w-[9px]">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end w-full rounded-[8px] border border-solid border-[#E6E6E6] shadow-[0px_1px_10px_0px_#00000014] !mt-[8px] p-[0]"
+                                    style="">
+                                    {{range .landingpagelist}}
+
+                                    <div class="flex items-center hover:bg-[#F5F5F5]">
+                                        <a href="javascript:void(0)" data-name="{{.}}" id="categoryclick"
+                                            class="text-[14px] grow font-light leading-[15px] text-[#282322] p-[16px_20px] block">{{.}}</a>
+                                    </div>
+
+                                    {{end}}
+                             
+                                </div>
+
+                            </div>
+                             <p class="customchooseerr relative bottom-0  hidden text-[#F26674] text-xs mt-1">Please
+                                Select Custom Page </p>
+                            <p class="text-[11px] leading-[14px] font-light text-[#757575]">Add the custom-page of a webpage
+                                created outside SpurtCMS. It will appear on your site but cannot be edited here.</p>
+
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+
+            <div class="modal-footer p-[10px_30px_30px_30px] max-lg:p-[10px_16px_16px_16px] border-t-0">
+                <div class="ms-auto flex">
+                    <a href="javascript:void(0)" data-bs-dismiss="modal"
+                        class="pagecancelbtn place-items-center grid bg-[#F7F7F5] hover:bg-[#F5F5F5] px-[16px] py-[7px] rounded-md w-fit h-[34px] font-normal text-[#717171] hover:text-[#717171] text-sm text-center leading-tight tracking-tight whitespace-nowrap">Cancel</a>
+                    <a href="javascript:void(0)" id="pagemodalsave-btn"
+                        class="ms-2 place-items-center grid bg-[#10A37F] hover:bg-[#148569] px-[16px] py-[7px] rounded-[4px] w-fit h-[34px] font-normal text-[14px] text-white text-center leading-tight tracking-[0.7px] whitespace-nowrap">
+                        Add page </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!--DeleteModal-->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"
+  data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog max-w-[406px] p-[4rem_1rem] max-xl:p-[2rem_1rem] m-auto">
+    <div class="modal-content rounded-[12px]">
+      <div class="modal-body p-0">
+        <div class="p-[12px] border-b border-[#F4F4F4]">
+          <div class="mb-[12px] w-fit mx-auto">
+            <img src="/public/img/delete-icon.svg" alt="delete" id="dynamicImage">
+          </div>
+          <h3 class="text-base font-normal text-[#262626] leading-5 mb-[8px] text-center deltitle">
+          </h3>
+          <p class="text-sm text-[#717171] font-light leading-[17px] mb-[8px] text-center deldesc" id="content">
+          </p>
+          <h2 class="text-sm text-[#10A37F] text-center leading-[17px] font-normal delname"></h2>
+        </div>
+        <div class="flex space-x-[12px] justify-center p-[16px]">
+          <a href="javascript:void(0)" data-bs-dismiss="modal"
+            class="h-8 flex items-center justify-center px-[12px]  text-sm font-normal text-bold-black bg-[#F7F7F5] hover:bg-[#e0e0e0] rounded-[3px] no-underline max-w-[130px] w-full"
+            id="dltCancelBtn">Cancel</a>
+
+          <a href="javascript:void(0)"
+            class="h-8 flex items-center justify-center px-[12px] text-sm font-normal text-white  bg-[#10A37F] hover:bg-[#148569] rounded-[3px] no-underline max-w-[130px] w-full"
+            id="delid" data-id="">Delete</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+    <!-- create-block-modal -->
+    <div class="p-[16px] fade modal" id="createModal" tabindex="-1">
+        <form name="formblock" id="blockform">
+            <input type="hidden" name="csrf" value="{{.csrf}}">
+            <input type="hidden" name="blockid" id="blockid" value="">
+            <input type="hidden" name="isactive" id="isactive" value="">
+            <div class="mx-auto max-1289:my-[0] rounded-[4px] w-full max-w-[1224px] max-1289:h-full modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="p-[18px_24px] max-sm:p-[12px_16px] modal-header">
+                        <h1 class="font-normal text-[#262626] text-base leading-[20px]" id="titleblock">Create Block</h1>
+                        <div class="flex items-center gap-3 ms-auto">
+                            <a href="#basicBlock" data-bs-toggle="modal" type="button" id="Closeblockmodal"
+                                class="bg-[#FAFAFA] hover:bg-[#e0e0e0] p-[8px_12px] rounded-[3px] w-fit h-8 font-sm text-[#222222] text-sm text-left leading-none"
+                                data-bs-dismiss="modal" aria-label="Close">Cancel</a>
+                            <a id="createblock"
+                                class="cursor-pointer bg-[#10A37F] hover:bg-[#148569] p-[8px_12px] rounded-[3px] w-fit h-8 font-sm text-white text-sm text-left leading-none">Save</a>
+                            <a href="javascript:void(0);" style="display: none;" id="updateblock" data-bs-dismiss="modal"
+                                aria-label="Close"
+                                class="h-8 rounded-[3px] p-[8px_12px] text-sm font-sm leading-none text-left w-fit bg-[#10A37F] hover:bg-[#148569] text-white">Update</a>
+                        </div>
+                    </div>
+                    <div class="max-1289:p-[16px] px-[16px] py-[48px] h-calc-modal modal-body">
+                        <div class="flex flex-col items-start mx-auto w-full max-w-[600px]">
+                            <div class="flex flex-col items-start mb-[16px] last:mb-0 w-full">
+                                <label for="title"
+                                    class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] mb-[6px] w-full">Title
+                                    <span class="text-red-600">*</span>
+                                </label>
+                                <input type="text" name="title" id="title"
+                                    placeholder="Enter Title"
+                                    class="bg-[#F7F7F5] p-[8px] rounded-[4px] text-[14px] font-normal leading-[17.5px] tracking-[0.005em] border border-[#EDEDED] outline-none h-[36px] block w-full">
+                            </div>
+                            <div class="flex flex-col items-start mb-[16px] last:mb-0 w-full">
+                                <label for="html"
+                                    class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] mb-[6px] w-full">HTML
+                                    <span class="text-red-600">*</span>
+                                </label>
+                                <textarea name="html" id="html" placeholder="Enter HTML"
+                                    class="bg-[#F7F7F5] p-[8px] rounded-[4px] text-[14px] font-normal leading-[17.5px] tracking-[0.005em] border border-[#EDEDED] outline-none max-[1300px]:h-[100px] h-[120px] block w-full resize-none scrollbar-none mb-[12px]"></textarea>
+                            </div>
+                            <div class="dropdown open input-group mb-2 w-full" id="memgrp">
+                                <label class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] mb-[6px] w-full">Select Channel
+                                    <span class="text-red-600">*</span>
+                                </label>
+                                <a id="triggerId"
+                                    class="rounded-[4px] p-[12px] h-9 border border-light-300 no-underline w-full flex justify-between items-center field text-[14px] cursor-pointer"
+                                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                                    data-bs-auto-close="outside">
+                                    <span id="showgroup" class="text-bold-gray text-sm font-normal">Choose Channel</span>
+                                    <img src="/public/img/drop-down-img.svg" />
+                                </a>
+                                <input type="hidden" name="membergroupid" id="membergroupid" value="">
+                                <input type="hidden" name="channelids" id="channelids" value="">
+                                <input type="hidden" name="chennelname" id="chennelname" value="">
+                                <div class="dropdown-menu min-w-full w-full border-0 focus:bg-transparent pt-0 drop-shadow-4 max-h-52 overflow-auto"
+                                    aria-labelledby="triggerId" data-dropdown="down">
+                                    {{range .channellist}}
+                                    <li>
+                                        <a class="chk-group chk-group-label dropdown-item lg items-center flex border-b border-solid border-[#ECECEC] last-of-type:border-b-0 !p-[8px] bg-white"
+                                            data-id="{{.Id}}" title="{{.ChannelName}}" data-slug="{{.SlugName}}">
+                                            <input type="checkbox" id="Check{{.Id}}" data-id="{{.Id}}"
+                                                data-cname="{{.ChannelName}}" title="{{.ChannelName}}"
+                                                data-slug="{{.SlugName}}" class="hidden peer select-channel">
+                                            <label for="Check{{.Id}}"
+                                                class="checkbox-field h-[14px] relative cursor-pointer flex gap-[6px] w-full items-center text-[14px] font-normal leading-[1] text-[#262626] tracking-[0.005em]
+                                                before:bg-transparent before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box.svg')]">{{.ChannelName}}</label>
+                                        </a>
+                                    </li>
+                                    {{end}}
+                                </div>
+                            </div>
+                            <div class="dropdown open input-group mb-2 w-full" id="templategrp">
+                                <label class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] mb-[6px] w-full">Select Template</label>
+                                <a id="templateTriggerId"
+                                    class="rounded-[4px] p-[12px] h-9 border border-light-300 no-underline w-full flex justify-between items-center field text-[14px] cursor-pointer"
+                                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                                    data-bs-auto-close="outside">
+                                    <span id="showtemplate" class="text-bold-gray text-sm font-normal">Choose Template</span>
+                                    <img src="/public/img/drop-down-img.svg" />
+                                </a>
+                                <input type="hidden" name="templatename" id="selectedtemplatename" value="">
+                                <div class="dropdown-menu min-w-full w-full border-0 focus:bg-transparent pt-0 drop-shadow-4 max-h-52 overflow-auto"
+                                    aria-labelledby="templateTriggerId" data-dropdown="down">
+                                    {{range .templatelist}}
+                                    <li>
+                                        <a class="template-item dropdown-item flex border-b border-solid border-[#ECECEC] last-of-type:border-b-0 !p-[8px] bg-white cursor-pointer hover:bg-[#F5F5F5]"
+                                            data-name="{{.TemplateName}}">
+                                            <p class="text-[14px] font-normal text-[#262626]">{{.TemplateName}}</p>
+                                        </a>
+                                    </li>
+                                    {{end}}
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-start mb-[16px] last:mb-0 w-full">
+                                <label class="relative text-[14px] font-normal mt-[8px] leading-[17px] text-[#262626] flex items-center gap-[6px] w-full">Upload Cover Image
+                                    <span class="text-red-600">*</span>
+                                </label>
+                                <div class="rounded-[4px] relative p-[12px] h-[160px] bg-[#F7F7F5] text-bold-black text-sm font-normal w-full flex items-center flex-col gap-[12px] justify-center">
+                                    <label for="categoryimage"
+                                        class="flex cursor-pointer h-[32px] bg-[#EBEBEB] rounded-[3px] text-[#717171] text-[14px] font-normal leading-[16.41px] p-[8px_16px]"
+                                        id="browse">Browse</label>
+                                    <p class="text-[#717171] text-[14px] font-normal leading-[16.41px]" id="uploadLine">Upload new or choose existing</p>
+                                    <p class="text-[#717171] text-[12px] font-normal leading-[16.41px]" id="uploadFormat">Supports: png, jpg, jpeg, svg</p>
+                                    <input type="file" name="categoryimage" id="categoryimage"
+                                        accept="image/png, image/jpeg,image/jpg,image/svg"
+                                        class="hidden">
+                                    <img alt="" data-id="9" id="prof-crop" name="prof_pic" class="hidden">
+                                    <div id="catdel-img" class="hover:opacity-100 opacity-[0]">
+                                        <button class="absolute right-[0.75rem] top-[0.75rem] bg-transparent border-0 z-[3]" type="button"><img src="/public/img/deletehovericon.svg" alt=""></button>
+                                        <div class="bg-[#1E292C76] m-auto h-full w-full absolute left-0 top-0 z-[1]"></div>
+                                    </div>
+                                    <img src="" name="blockcoverimg" id="blockcoverimg" class="w-full h-full object-contain">
+                                </div>
+                                <input type="hidden" value="" name="coverimg" id="coverimg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+ 
+
+{{template "footer" .}}
+<script src="/public/js/gotemplate/pagestructuredetails.js"></script>
+<script src="/public/js/page.js"></script>
+<script src="/public/js/block/block.js"> </script>
+<script src="/public/js/media/media.js"></script>
+{{template "footerclose" .}}

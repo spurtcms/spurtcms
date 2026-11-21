@@ -30,6 +30,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	chn "github.com/spurtcms/channels"
+	menu "github.com/spurtcms/menu"
 	"github.com/spurtcms/team"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -2417,15 +2418,35 @@ func CheckDupliateRoute(c *gin.Context) {
 
 	moduleName := c.PostForm("module_name")
 
-	flg, err := ChannelConfig.CheckDupliateRoute(productid, slugname, moduleName, TenantId)
+	parentid,_ := strconv.Atoi(c.PostForm("parent_page_id"))
 
-	if err != nil {
-		ErrorLog.Printf("Genertic Route check error: %s", err)
-		json.NewEncoder(c.Writer).Encode(false)
-		return
+
+	if moduleName != "Pages" {
+		flg, err := ChannelConfig.CheckDupliateRoute(productid, slugname, moduleName, TenantId)
+		// flg, err := StructureCheckDuplicateSlug(slugname,TenantId)
+
+		if err != nil {
+			ErrorLog.Printf("Genertic Route check error: %s", err)
+			json.NewEncoder(c.Writer).Encode(false)
+			return
+		}
+		json.NewEncoder(c.Writer).Encode(flg)
+
+	} else {
+
+		flg, err := CheckDupliatePageSlug(productid, slugname, moduleName, TenantId,parentid)
+
+		fmt.Println("flggg",flg)
+
+		if err != nil {
+			ErrorLog.Printf("Genertic Route check error: %s", err)
+			json.NewEncoder(c.Writer).Encode(false)
+			return
+		}
+		json.NewEncoder(c.Writer).Encode(flg)
+
+
 	}
-
-	json.NewEncoder(c.Writer).Encode(flg)
 
 }
 
@@ -2452,4 +2473,56 @@ func GetBuildVersion(filePath string) (string, error) {
 	}
 
 	return "", nil // not found
+}
+
+// Page slug duplication for parent and child
+
+func CheckDupliatePageSlug(productID int, slugName,moduleName string, tenantID string, parentID int) (bool, error) {
+	var count int64
+
+	if productID == 0 {
+		err := DB.Table("tbl_template_pages").
+			Where("LOWER(TRIM(slug)) = LOWER(TRIM(?)) AND tenant_id = ? AND parent_id = ? AND is_deleted = 0",
+				slugName, tenantID, parentID).
+			Count(&count).Error
+
+		if err != nil {
+			return false, err
+		}
+	} else {
+		err := DB.Table("tbl_template_pages").
+			Where("LOWER(TRIM(slug)) = LOWER(TRIM(?)) AND product_id <> ? AND tenant_id = ? AND parent_id = ? AND is_deleted = 0",
+				slugName, productID, tenantID, parentID).
+			Count(&count).Error
+
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return count > 0, nil
+}
+
+
+func StructureCheckDuplicateSlug(
+    slug string,
+    tenantID string,
+) (bool, error) {
+
+    var count int64
+
+    err := DB.
+        Model(&menu.TblStructures{}).
+        Where(
+            "structure_slug = ? AND tenant_id = ? AND is_deleted = 0",
+            slug,
+            tenantID,
+        ).
+        Count(&count).Error
+
+    if err != nil {
+        return false, err
+    }
+
+    return count > 0, nil
 }

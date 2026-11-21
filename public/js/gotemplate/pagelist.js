@@ -22,6 +22,7 @@ $(document).on('click', '#deletebtn', function () {
 
 
     var pageid = $(this).attr("data-id")
+    console.log("kkk", pageid)
     $("#content").text("Are you sure you want to remove this page")
     var url = window.location.search
     const urlpar = new URLSearchParams(url)
@@ -40,21 +41,23 @@ $(document).on('click', '#deletebtn', function () {
 
 
     $(".deltitle").text("Delete Page?")
-      $('.deldesc').text("Are you sure you want to remove this page")
+    $('.deldesc').text("Are you sure you want to remove this page")
     $('.delname').text($(this).parents('tr').find('td:eq(0) a').text())
-      $('#delid').show()
+    $('#delid').show()
 
-  $('#dltCancelBtn').text("cancel")
+    $('#dltCancelBtn').text("cancel")
 
 })
 
 
 function PageStatus(id) {
     $('#cb' + id).on('change', function () {
+        console.log("printf");
         this.value = this.checked ? 1 : 0;
     }).change();
     var isactive = $('#cb' + id).val();
 
+    console.log("check", isactive, id)
 
     $.ajax({
         url: '/admin/website/pages/pagestatuschange',
@@ -98,7 +101,7 @@ $(document).on("click", ".Closebtn", function () {
 
 $(document).on("click", ".searchClosebtn", function () {
     $(".search").val('')
-    window.location.href = "/admin/website/pages/" 
+    window.location.href = "/admin/website/pages/"
 })
 
 $(document).ready(function () {
@@ -198,14 +201,14 @@ $('.subchild-container').sortable({
     items: '> .childdiv',
     connectWith: '#accordionPanelsStayOpenExample, .child-container ,.subchild-container',
     placeholder: 'sortable-placeholder ms-[40px]',
-    start: function(e, ui) {
+    start: function (e, ui) {
         ui.item.addClass('dragging');
         ui.placeholder.height(ui.item.height());
     },
-    receive: function(e, ui) {
+    receive: function (e, ui) {
         // BLOCK 4th level & invalid drops
         const $item = ui.item;
-        if ($item.hasClass('sortable-parent') || 
+        if ($item.hasClass('sortable-parent') ||
             $item.find('.child-container, .subchild-container').length > 0) {
             $(ui.sender).sortable('cancel');
             return;
@@ -213,7 +216,7 @@ $('.subchild-container').sortable({
         const parentId = parseInt($(this).attr('data-parent'), 10);
         $item.addClass('ms-[40px] childdiv').attr('data-parent', parentId);
     },
-    stop: function(e, ui) {
+    stop: function (e, ui) {
         ui.item.removeClass('dragging');
         handleSubChildDrop(e, ui.item);
     }
@@ -222,17 +225,17 @@ $('.subchild-container').sortable({
 // 🔹 NEW: SUBCHILD SORTABLE (LEVEL 3 ONLY - NO DEEPER)
 function initializeSubChildSortable($subContainer) {
     if ($subContainer.hasClass('ui-sortable')) return;
-    
+
     $subContainer.sortable({
         handle: '.drag-handle',
         items: '> .childdiv',
         connectWith: '#accordionPanelsStayOpenExample, .child-container', // ✅ NO subchild-to-subchild
         placeholder: 'sortable-placeholder ms-[40px]',
-        start: function(e, ui) {
+        start: function (e, ui) {
             ui.item.addClass('dragging');
             ui.placeholder.height(ui.item.height());
         },
-        receive: function(e, ui) {
+        receive: function (e, ui) {
             // ✅ BLOCK 4th LEVEL & INVALID DROPS
             const $item = ui.item;
             if ($item.hasClass('sortable-parent') || $item.find('.child-container, .subchild-container').length > 0) {
@@ -241,7 +244,7 @@ function initializeSubChildSortable($subContainer) {
             }
             $item.addClass('ms-[40px] childdiv').attr('data-parent', $subContainer.attr('data-parent'));
         },
-        stop: function(e, ui) {
+        stop: function (e, ui) {
             ui.item.removeClass('dragging');
             handleSubChildDrop(e, ui.item);
         }
@@ -357,20 +360,20 @@ function handleChildDrop(event, $child) {
     let $hit = $(document.elementFromPoint(event.originalEvent.clientX, event.originalEvent.clientY));
     let $targetChild = $hit.closest('.childdiv').not($child);
 
-   
+
     if ($targetChild.length) {
         makeItemSubChildOf($child, $targetChild);
         return;
     }
 
-   
+
     if ($child.closest('#accordionPanelsStayOpenExample').length && !$child.closest('.child-container').length) {
         makeChildIndependent($child);
         updateOrderForContainer($('#accordionPanelsStayOpenExample'), getRootParentId());
         return;
     }
 
-  
+
     let $immediateParent = $child.parent();
     if ($immediateParent.is('.child-container')) {
         let $actualParent = $immediateParent.closest('.sortable-parent');
@@ -388,13 +391,15 @@ function handleChildDrop(event, $child) {
 // 🔹 NEW: SUBCHILD DROP HANDLER (STRICTLY LEVEL 3)
 function handleSubChildDrop(event, $subChild) {
     // ROOT check
-    if ($subChild.closest('#accordionPanelsStayOpenExample').length && 
+    if ($subChild.closest('#accordionPanelsStayOpenExample').length &&
         !$subChild.closest('.child-container, .subchild-container').length) {
 
+        console.log("checkindepee", $subChild)
         makeSubChildIndependent($subChild);
         return;
     }
-    
+
+    console.log("checksubci")
     // Block subchild → subchild (no 4th level)
     let $hit = $(document.elementFromPoint(event.originalEvent.clientX, event.originalEvent.clientY));
     let $target = $hit.closest('.childdiv').not($subChild);
@@ -402,47 +407,50 @@ function handleSubChildDrop(event, $subChild) {
         makeSubChildIndependent($subChild);
         return;
     }
-    
+
     // Normal reorder
     let $parent = $subChild.parent();
     if ($parent.is('.subchild-container')) {
-       let parentId = parseInt(
-  $parent.closest('.menuitemsdiv, .childdiv').attr('data-id'),
-  10
-);
+        let parentId = parseInt(
+            $parent.closest('.menuitemsdiv, .childdiv').attr('data-id'),
+            10
+        );
         $subChild.addClass('ms-[40px] childdiv').attr('data-parent', parentId);
+        console.log("checksubci2")
         updateOrderForContainer($parent, parentId);
     }
 }
 
 function makeSubChildIndependent($subChild) {
 
+    console.log("makee")
     let pageId = $subChild.attr('data-id');
     $subChild.removeClass('ms-[40px] childdiv').attr('data-parent', 0);
     let $wrapper = $(`<div class="sortable-parent" data-id="${pageId}"></div>`);
     $wrapper.append($subChild);
     $('#accordionPanelsStayOpenExample').append($wrapper);
-   updateOrderForContainer($('#accordionPanelsStayOpenExample'), 0);
+    updateOrderForContainer($('#accordionPanelsStayOpenExample'), 0);
 
 }
 
 
 function makeItemSubChildOf($sourceChild, $targetChild) {
 
-  
-     $targetChild = $targetChild.closest('.childdiv');
+
+    $targetChild = $targetChild.closest('.childdiv');
     if (!$targetChild.length) return;
 
-  
+
     if ($targetChild.parent().hasClass('subchild-container')) {
-       
+
         return;
     }
+    console.log("check2level");
 
     let targetId = parseInt($targetChild.attr('data-id'), 10);
     if (isNaN(targetId)) return;
 
-   
+
     let $subContainer = $targetChild.children('.subchild-container');
 
     if (!$subContainer.length) {
@@ -453,14 +461,14 @@ function makeItemSubChildOf($sourceChild, $targetChild) {
         initializeSubChildSortable($subContainer);
     }
 
- 
+
     $sourceChild
         .removeClass('ms-[20px]')
         .addClass('ms-[40px] childdiv')
         .attr('data-parent', targetId)
         .appendTo($subContainer);
 
-  
+
     updateOrderForContainer($subContainer, targetId);
 }
 
@@ -482,7 +490,7 @@ function makeChildIndependent($child) {
     let $wrapper = $('<div class="sortable-parent" data-id="' + pageid + '"></div>');
     $wrapper.append($child);
     $('#accordionPanelsStayOpenExample').append($wrapper);
- 
+
 }
 
 // function makeSubChildIndependent($subChild) {
@@ -518,6 +526,7 @@ function updateOrderForContainer($container, parentId) {
         });
     }
 
+    console.log('ORDER DATA →', orderData);
     if (!orderData.length) return;
 
     $.ajax({
@@ -530,7 +539,8 @@ function updateOrderForContainer($container, parentId) {
             orderData: JSON.stringify(orderData)
         },
         success: function () {
-             window.location.reload()
+            console.log('Order saved');
+            window.location.reload()
         }
     });
 }
@@ -538,7 +548,7 @@ function updateOrderForContainer($container, parentId) {
 // 🔹 MASTER INIT (INITIALIZES SUBCHILD TOO)
 function initializeAllContainers() {
     initializeAllChildContainers();
-    $('.subchild-container').each(function() {
+    $('.subchild-container').each(function () {
         if (!$(this).hasClass('ui-sortable')) {
             initializeSubChildSortable($(this));
         }
@@ -552,9 +562,103 @@ $(document).ready(function () {
 
 
 $(document).on('click', '.delete-toast-btn', function () {
-  $('.deltitle').text("Delete Page")
-  $('.deldesc').text("This Page contains Sub Page and cannot be deleted.")
-  $('#delid').hide()
-  $('.delname').text($(this).parents('.f-chn').find('.chname').text())
-  $('#dltCancelBtn').text("Ok")
+    $('.deltitle').text("Delete Page")
+    $('.deldesc').text("This Page contains Sub Page and cannot be deleted.")
+    $('#delid').hide()
+    $('.delname').text($(this).parents('.f-chn').find('.chname').text())
+    $('#dltCancelBtn').text("Ok")
 })
+
+function viewPages(btn) {
+
+    let id = btn.getAttribute("data-id");
+    let structure = btn.getAttribute("data-structure");
+
+    window.location.href = "/admin/website/pages/" + structure;
+}
+
+$.validator.addMethod("duplicateSlug", function (value, element) {
+    console.log("duplicateSlug validator called", value);
+    return PageSlugDuplicate(value, $("#structureid").val());
+}, "* Name already exists");
+
+$("#createformstructure").validate({
+
+    rules: {
+
+        structturename: {
+            required: true,
+            maxlength: 40,
+            duplicateSlug: true
+        },
+
+        Structuredesc: {
+
+            maxlength: 200
+        }
+
+    },
+
+
+    messages: {
+
+        structturename: {
+            required: "* Please enter name",
+            maxlength: "* Name maximum length is 40 characters"
+        },
+
+        Structuredesc: {
+            required: "* Please enter description",
+            maxlength: "* Description maximum length is 200 characters"
+        }
+
+    },
+
+
+    errorElement: "p",
+
+    errorPlacement: function (error, element) {
+
+        error.addClass("text-[#F26674] text-xs mt-1");
+
+        error.insertAfter(element);
+
+    }
+
+});
+
+function PageSlugDuplicate(pagename, pageid) {
+    var slug = generateSlug(pagename);
+    var isDuplicate = true;
+    $.ajax({
+        url: "/admin/checkduplicateroute",
+        type: "POST",
+        async: false,
+        data: {
+            "product_id": pageid,
+            "slug_name": slug,
+            "module_name": "Pagestructure",
+            csrf: $("input[name='csrf']").val()
+        },
+        datatype: "json",
+        cache: false,
+        success: function (data) {
+            var result = data.trim();
+
+            console.log(result, "resulttt")
+            if (result == 'true') {
+                isDuplicate = false;
+            }
+        }
+    });
+
+    return isDuplicate
+}
+function generateSlug(text) {
+    return text
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s-]/g, "") // Remove special characters
+        .replace(/\s+/g, "-")         // Replace spaces with hyphens
+        .replace(/-+/g, "-");         // Remove duplicate hyphens
+}

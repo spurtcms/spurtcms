@@ -216,8 +216,8 @@
 <div class="right modal fade" id="modalIdd2" tabindex="" data-bs-backdrop="static" data-bs-keyboard="false"
   role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
 
-  <form action="/admin/website/menu/createmenu?webid=1" name="createmenu" method="POST"
-    id="menuform">
+  <form action="/admin/website/menu/createmenu?webid={{.websitedetail.Id}}" name="createmenu" method="POST"
+    id="  ">
 
     <div class="modal-dialog modal-dialog-scrollable max-w-[580px] z-[1056]" role="document">
 
@@ -270,52 +270,23 @@
 
                   <ul
                     class="dropdown-menu w-full border-0 rounded-[4px] shadow-[0px_8px_24px_-4px_#0000001F] p-[4px_0] !mt-[4px]">
-                    <!-- <li>
-                      <a href="javascript:void(0);" data-value="picco-service"
-                        class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                        Picco Service
-                      </a>
-                    </li>
                     <li>
-                      <a href="javascript:void(0);" data-value="picco-talent"
+                      <a href="javascript:void(0);" data-value="header"
                         class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                        Picco Talent
+                        Header
                       </a>
                     </li>
-                    <li>
-                      <a href="javascript:void(0);" data-value="picco-support"
-                        class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                        Picco Support
-                      </a>
-                    </li>
-                    <li>
-                      <a href="javascript:void(0);" data-value="picco-labs"
-                        class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                        Picco Labs
-                      </a>
-                    </li>
-                    <li>
-                      <a href="javascript:void(0);" data-value="picco-ai"
-                        class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                        Picco AI
-                      </a>
-                    </li>
-                      <li>
-                      <a href="javascript:void(0);" data-value="picco-startup"
-                        class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                        Picco Startup
-                      </a>
-                    </li> -->
-                      <li>
-                      <a href="javascript:void(0);" data-value="footer"
-                          class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                          Header
-                      </a>
-                    </li>
+                    
                      <li>
                       <a href="javascript:void(0);" data-value="footer"
                           class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
                           Footer
+                      </a>
+                    </li>
+                       <li>
+                      <a href="javascript:void(0);" data-value="aside"
+                          class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                          Aside
                       </a>
                     </li>
                     <li>

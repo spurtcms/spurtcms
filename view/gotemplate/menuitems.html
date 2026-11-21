@@ -550,7 +550,7 @@
                                         type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive"
                                         aria-expanded="false" aria-controls="collapseFive">
                                         <p class="text-[14px] font-normal leading-[18px] text-[#202124]">
-                                            Listings
+                                            Listing Categories
                                         </p>
                                         <img src="/public/img/accord-arrow.svg" alt="">
                                     </button>
@@ -670,17 +670,23 @@
                                     </div>
                                 </div>
 
+                                {{ range .structuresWithPages }}
+
                                 <div class=" border-b border-solid border-[#E0E0E0] last-of-type:border-b-0">
+
                                     <button
                                         class="opentab bg-[#F5F4F5] [&.collapsed]:!border-none border-b  border-[#E0E0E0] border-solid [&.collapsed]:bg-white flex items-center justify-between w-full p-[11px_16px] collapsed"
-                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapsesix"
-                                        aria-expanded="false" aria-controls="collapsesix">
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapsestructure{{.Structure.Id}}"
+                                        aria-expanded="false" aria-controls="collapsestructure{{.Structure.Id}}">
+
                                         <p class="text-[14px] font-normal leading-[18px] text-[#202124]">
-                                            Pages
+                                            {{if eq .Structure.StructureName "Default"}}Pages{{else}}{{ .Structure.StructureName }}{{end}}
                                         </p>
+
                                         <img src="/public/img/accord-arrow.svg" alt="">
                                     </button>
-                                    <div id="collapsesix" class="accordion-collapse collapse "
+
+                                    <div id="collapsestructure{{.Structure.Id}}" class="accordion-collapse collapse "
                                         data-bs-parent="#accordionExample">
                                         <div class="accordion-body p-[24px_14px_20px]">
                                             <div class="relative flex items-center w-full max-sm:max-w-full">
@@ -691,85 +697,82 @@
                                             </div>
 
                                             <div class="flex items-center gap-[6px] m-[18px_0_12px] nav">
-                                                <a href="#recentpages" data-bs-toggle="tab"
+                                                <a href="#recentpages{{.Structure.Id}}" data-bs-toggle="tab"
                                                     class="hover:bg-[#DEEEEA] recentpages hover:border-[#DEEEEA] hover:text-[#10A37F] p-[5px_10px] border border-solid border-[#D9D9D9] text-[13px] font-light leading-4 text-[#575757] rounded-[50px] hover:font-normal">
                                                     {{$Translate.Menu.MostRecent}}</a>
-                                                <a href="#allpages" data-bs-toggle="tab"
+                                                <a href="#allpages{{.Structure.Id}}" data-bs-toggle="tab"
                                                     class="hover:bg-[#DEEEEA] hover:border-[#DEEEEA] hover:text-[#10A37F] p-[5px_10px] border border-solid border-[#D9D9D9] text-[13px] font-light leading-4 text-[#575757] rounded-[50px] hover:font-normal">
                                                     {{$Translate.Menu.ViewAll}}</a>
-
+                                                <a href="javascript:void(0);"
+                                                    class="hover:bg-[#DEEEEA] hover:border-[#DEEEEA] hover:text-[#10A37F] courseallselect p-[5px_10px] border border-solid border-[#D9D9D9] text-[13px] font-light leading-4 text-[#575757] rounded-[50px] hover:font-normal">
+                                                    {{$Translate.Menu.SelectAll}}</a>
                                             </div>
                                             <div class="tab-content">
-                                                <div class="tab-pane fade show active" id="allpages">
-                                                    {{$Pagelist := .pagelist}}
-                                                    {{if .pagelist}}
-                                                    {{range $page := $Pagelist}}
-                                                    {{if eq .ParentId 0}}
-                                                    {{/* PARENT LEVEL */}}
+                                                <div class="tab-pane fade show active" id="allpages{{.Structure.Id}}">
+                                                    {{ $pages := .Pages }}
+
+                                                    {{ range $parent := $pages }}
+
+                                                    {{ if eq $parent.ParentId 0 }}
                                                     {{$checked := false}}
                                                     {{range $item := $menuitemslist}}
-                                                    {{if and (eq $item.Type "pages") (eq $item.TypeId $page.Id)}}
+                                                    {{if and (eq $item.Type "pages") (eq $item.TypeId $parent.Id)}}
                                                     {{$checked = true}}
                                                     {{end}}
                                                     {{end}}
                                                     <div class="chk-group chk-group-label">
-                                                        <input type="checkbox" id="pcbox{{$page.Id}}"
-                                                            class="hidden peer channelnameinput" data-id="{{$page.Id}}"
-                                                            data-slug="{{.Slug}}" data-type="pages" {{if
-                                                            $checked}}checked{{end}}>
-                                                        <label for="pcbox{{$page.Id}}"
+                                                        <input type="checkbox" id="pcbox{{$.Structure.Id}}_{{$parent.Id}}"
+                                                            class="hidden peer channelnameinput" data-id="{{$parent.Id}}"
+                                                            data-slug="{{$parent.Slug}}" data-type="pages" {{if $checked}}checked{{end}}>
+                                                        <label for="pcbox{{$.Structure.Id}}_{{$parent.Id}}"
                                                             class="h-[14px] relative cursor-pointer flex gap-[10px] mb-[15px] items-center text-[14px] font-normal leading-[1] text-[#262626] tracking-[0.005em]
                            before:bg-transparent before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box-grey.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box-green.svg')]">
                                                             <p class="text-[#252525] text-[13px] font-light mb-0">
-                                                                {{$page.Name}}</p>
+                                                                {{ $parent.Name }}</p>
                                                         </label>
                                                     </div>
 
-                                                    {{/* FIRST LEVEL CHILDREN */}}
-                                                    {{range $child1 := $Pagelist}}
-                                                    {{if eq $child1.ParentId $page.Id}}
-                                                    {{$checked1 := false}}
+                                                    {{ range $child := $pages }}
+                                                    {{ if eq $child.ParentId $parent.Id }}
+                                                    {{$checked := false}}
                                                     {{range $item := $menuitemslist}}
-                                                    {{if and (eq $item.Type "pages") (eq $item.TypeId $child1.Id)}}
-                                                    {{$checked1 = true}}
+                                                    {{if and (eq $item.Type "pages") (eq $item.TypeId $child.Id)}}
+                                                    {{$checked = true}}
                                                     {{end}}
                                                     {{end}}
                                                     <div class="ms-[20px] chk-group chk-group-label">
-                                                        <input type="checkbox" id="pcbox_child1_{{$child1.Id}}"
+                                                        <input type="checkbox" id="pcboxchild{{$.Structure.Id}}_{{$child.Id}}"
                                                             class="hidden peer channelnameinput"
-                                                            data-id="{{$child1.Id}}" data-slug="{{$child1.Slug}}"
-                                                            data-type="pages" {{if $checked1}}checked{{end}}>
-                                                        <label for="pcbox_child1_{{$child1.Id}}"
+                                                            data-id="{{$child.Id}}" data-slug="{{$child.Slug}}"
+                                                            data-type="pages" {{if $checked}}checked{{end}}>
+                                                        <label for="pcboxchild{{$.Structure.Id}}_{{$child.Id}}"
                                                             class="h-[14px] relative cursor-pointer flex gap-[10px] mb-[15px] items-center text-[14px] font-normal leading-[1] text-[#262626] tracking-[0.005em]
                                    before:bg-transparent before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box-grey.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box-green.svg')]">
                                                             <p class="text-[#252525] text-[13px] font-light mb-0">
-                                                                {{$child1.Name}}</p>
+                                                                 {{ $child.Name }}</p>
                                                         </label>
                                                     </div>
 
-                                                    {{/* SECOND LEVEL SUBCHILDREN */}}
-                                                    {{range $child2 := $Pagelist}}
-                                                    {{if eq $child2.ParentId $child1.Id}}
-
-                                                    {{$checked2 := false}}
+                                                    {{ range $subchild := $pages }}
+                                                    {{ if eq $subchild.ParentId $child.Id }}
+                                                    {{$checked := false}}
                                                     {{range $item := $menuitemslist}}
-                                                    {{if and (eq $item.Type "pages") (eq $item.TypeId $child2.Id)}}
-                                                    {{$checked2 = true}}
+                                                    {{if and (eq $item.Type "pages") (eq $item.TypeId $subchild.Id)}}
+                                                    {{$checked = true}}
                                                     {{end}}
                                                     {{end}}
                                                     <div class="ms-[30px] chk-group chk-group-label">
-                                                        <input type="checkbox" id="pcbox_child2_{{$child2.Id}}"
+                                                        <input type="checkbox" id="pcboxsubchild{{$.Structure.Id}}_{{$subchild.Id}}"
                                                             class="hidden peer channelnameinput"
-                                                            data-id="{{$child2.Id}}" data-slug="{{$child2.Slug}}"
-                                                            data-type="pages" {{if $checked2}}checked{{end}}>
-                                                        <label for="pcbox_child2_{{$child2.Id}}"
+                                                            data-id="{{$subchild.Id}}" data-slug="{{$subchild.Slug}}"
+                                                            data-type="pages" {{if $checked}}checked{{end}}>
+                                                        <label for="pcboxsubchild{{$.Structure.Id}}_{{$subchild.Id}}"
                                                             class="h-[14px] relative cursor-pointer flex gap-[10px] mb-[15px] items-center text-[14px] font-normal leading-[1] text-[#262626] tracking-[0.005em]
                                            before:bg-transparent before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box-grey.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box-green.svg')]">
                                                             <p class="text-[#252525] text-[13px] font-light mb-0">
-                                                                {{$child2.Name}}</p>
+                                                                {{ $subchild.Name }}</p>
                                                         </label>
                                                     </div>
-                                                    {{end}}
                                                     {{end}}
                                                     {{end}}
                                                     {{end}}
@@ -781,9 +784,9 @@
 
                                             </div>
                                             <div class="tab-content">
-                                                <div class="tab-pane fade show " id="recentpages">
-                                                    {{if .recentPages}}
-                                                    {{range $page := .recentPages}}
+                                                <div class="tab-pane fade show " id="recentpages{{$.Structure.Id}}">
+                                                    {{if $.recentPages}}
+                                                    {{range $page := $.recentPages}}
                                                     {{$checked := false}}
                                                     {{range $item := $menuitemslist}}
 
@@ -792,11 +795,10 @@
                                                     {{end}}
                                                     {{end}}
                                                     <div class="chk-group chk-group-label ">
-                                                        <input type="checkbox" id="rpcbox{{$page.Id}}"
+                                                        <input type="checkbox" id="rpcbox{{$.Structure.Id}}_{{$page.Id}}"
                                                             class="hidden peer channelnameinput" data-id="{{$page.Id}}"
-                                                            data-slug="{{.Slug}}" data-type="pages" {{if
-                                                            $checked}}checked{{end}}>
-                                                        <label for="rpcbox{{$page.Id}}"
+                                                            data-slug="{{$page.Slug}}" data-type="pages" {{if $checked}}checked{{end}}>
+                                                        <label for="rpcbox{{$.Structure.Id}}_{{$page.Id}}"
                                                             class="h-[14px] relative cursor-pointer flex gap-[10px] mb-[15px] items-center text-[14px] font-normal leading-[1] text-[#262626] tracking-[0.005em]
                                                            before:bg-transparent before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box-grey.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box-green.svg')]">
                                                             <p class="text-[#252525] text-[13px] font-light mb-0">
@@ -840,6 +842,8 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                {{ end }}
                                 <div class=" border-b border-solid border-[#E0E0E0] last-of-type:border-b-0">
                                     <button
                                         class="opentab bg-[#F5F4F5] [&.collapsed]:!border-none border-b  border-[#E0E0E0] border-solid [&.collapsed]:bg-white flex items-center justify-between w-full p-[11px_16px] collapsed"
@@ -897,18 +901,20 @@
                                     contenteditable="true"> {{.menudetails.Name}}</p>
                                 <a href="javascript:void(0);" class="flex items-center gap-[2px] hover:underline"
                                     data-bs-target="#modalId3" data-bs-toggle="modal" id="editbtnn"
-                                    data-id="{{.menudetails.Id}}" data-title="{{.menudetails.MenuTitle}}" data-desc="{{.menudetails.Description}}"
-                                    data-name="{{.menudetails.Name}}" data-status="{{.menudetails.Status}}" data-group="{{.menudetails.MenuGroup}}" data-order="{{.menudetails.OrderIndex}}">
+                                    data-id="{{.menudetails.Id}}" data-title="{{.menudetails.MenuTitle}}"
+                                    data-desc="{{.menudetails.Description}}" data-name="{{.menudetails.Name}}"
+                                    data-status="{{.menudetails.Status}}" data-group="{{$.menudetails.MenuGroup}}"
+                                    data-order="{{.menudetails.OrderIndex}}">
                                     <img src="/public/img/edit-green.svg" alt="">
                                     <p class="text-sm font-light leading-[18px] text-[#10A37F]">{{$Translate.Edit}}</p>
                                 </a>
                             </div>
-                            <!-- <div> <a href="#modalIdd2" data-bs-toggle="modal"
+                            <div> <a href="#modalIddMenuItem" data-bs-toggle="modal"
                                     class="addmenuitembtn cursor-pointer flex  justify-center place-items-center bg-[#ffffff] hover:bg-[#ffffff] max-sm:p-[7px] px-[16px] py-[7px] rounded-[4px] w-fit max-sm:w-[32px] border border-solid border-[#E8E8E8] h-[32px] font-normal text-[14px] text-[#202124] text-center leading-tight tracking-[0.7px] whitespace-nowrap">
                                     <span class="mr-[8px] max-sm:mr-0 text-lg leading-none ">
                                         +
                                     </span> <span class="max-sm:hidden"> {{$Translate.Menu.AddMenuItems}}</span></a>
-                            </div> -->
+                            </div>
 
 
                             <!-- </div> -->
@@ -956,8 +962,8 @@
                                                 type="button" data-bs-toggle="collapse"
                                                 data-bs-target="#collapse{{.Id}}" aria-expanded="false"
                                                 aria-controls="collapse{{.Id}}">
-                                                <p
-                                                    class="text-sm font-normal leading-[20px] text-[#252525] text-start itemname line-clamp-1" data-desc="{{.Description}}">
+                                                <p class="text-sm font-normal leading-[20px] text-[#252525] text-start itemname line-clamp-1"
+                                                    data-desc="{{.Description}}">
                                                     {{.Name}}
                                                 </p>
 
@@ -974,8 +980,8 @@
                                                 data-bs-parent="#accordionExample1" style="">
                                                 <div
                                                     class="accordion-body p-[24px_14px_20px] border border-solid border-[#E0E0E0] rounded-[8px] ">
-                                                    <input type="text" placeholder="Navigation Lable" value="{{.Name}}" id="Menu_Name"
-                                                        maxlength="300" data-group="{{.MenuGroup}}"
+                                                    <input type="text" placeholder="Navigation Lable" value="{{.Name}}"
+                                                        id="Menu_Name" maxlength="300" data-group="{{$.menudetails.MenuGroup}}"
                                                         class="labelname  [&+label]:text-[#F26674] [&+label]:font-normal [&+label]:text-xs p-[15px_14px] border border-solid border-[#EDEDED] rounded-[4px] h-[48px] text-[14px] leading-light placeholder:text-[#8A8A8A] w-full mb-[24px]">
                                                     <label id="lablename-error"
                                                         class="lablename-error error hidden">*Please
@@ -996,8 +1002,9 @@
                                                     </div>
 
                                                     <!-- Editor - UNIQUE ID per menu item -->
-                                                    <div id="editor-{{.Id}}"  
-                                                        class="quill-editor-container border border-[#EDEDED] rounded-[4px] min-h-[120px] bg-white">{{.HtmlDescription}}
+                                                    <div id="editor-{{.Id}}"
+                                                        class="quill-editor-container border border-[#EDEDED] rounded-[4px] min-h-[120px] bg-white">
+                                                        {{.HtmlDescription}}
                                                     </div>
 
 
@@ -1073,15 +1080,7 @@
                                             </div>
 
                                             {{ $currentId := .Id }}
-                                            {{ $hasChildItems := false }}
-                                            {{ range $menuitemslist }}
-                                                {{ if eq .ParentId $currentId }}
-                                                    {{ $hasChildItems = true }}
-                                                {{ end }}
-                                            {{ end }}
-
-                                            {{ if $hasChildItems }}
-                                            <div class="child-container" data-parent-id="{{$currentId}}">
+                                            <div class="child-container" data-parent-id="{{ $currentId }}">
                                             {{ range $menuitemslist }}
                                             {{ if eq .ParentId $currentId }}
                                                 <div class="childdiv flex items-start gap-[10px] mt-[8px] first-of-type:mt-0 w-full group ms-[20px]"
@@ -1114,7 +1113,8 @@
                                                             <div
                                                                 class="accordion-body p-[24px_14px_20px] border border-solid border-[#E0E0E0] rounded-[8px]">
                                                                 <input type="text" placeholder="Navigation Lable"
-                                                                    value="{{.Name}}" maxlength="300" data-desc="{{.Description}}"
+                                                                    value="{{.Name}}" maxlength="300"
+                                                                    data-desc="{{.Description}}" data-group="{{$.menudetails.MenuGroup}}"
                                                                     class="labelname  [&+label]:text-[#F26674] [&+label]:font-normal [&+label]:text-xs p-[15px_14px] border border-solid border-[#EDEDED] rounded-[4px] h-[48px] text-[14px] leading-light placeholder:text-[#8A8A8A] w-full mb-[24px]">
                                                                 <label id="lablename-error"
                                                                     class="lablename-error error hidden">*Please
@@ -1137,8 +1137,10 @@
                                                                 </div>
 
                                                                 <!-- Editor - UNIQUE ID per menu item -->
-                                                                <div id="editor-{{.Id}}" data-description="{{.Description}}"
-                                                                    class="quill-editor-container border border-[#EDEDED] rounded-[4px] min-h-[120px] bg-white">{{.HtmlDescription}}
+                                                                <div id="editor-{{.Id}}"
+                                                                    data-description="{{.Description}}"
+                                                                    class="quill-editor-container border border-[#EDEDED] rounded-[4px] min-h-[120px] bg-white">
+                                                                    {{.HtmlDescription}}
                                                                 </div>
 
                                                                 <div
@@ -1225,216 +1227,186 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-
                                                         {{ $level2Id := .Id }}
-                                                        {{ $hasLevel3 := false }}
+                                                        <div class="subchild-container mt-[8px]"
+                                                            data-parent-id="{{ $level2Id }}">
                                                         {{ range $menuitemslist }}
-                                                            {{ if eq .ParentId $level2Id }}
-                                                                {{ $hasLevel3 = true }}
-                                                            {{ end }}
-                                                        {{ end }}
-
-                                                        {{ if $hasLevel3 }}
-                                                        <div class="subchild-container mt-[8px]" data-parent-id="{{$level2Id}}">
-                                                            {{ range $menuitemslist }}
-                                                            {{ if eq .ParentId $level2Id }}
-                                                                <div class="childdiv flex items-start gap-[10px] mt-[8px] first-of-type:mt-0 w-full group ms-[40px]"
-                                                                    data-id="{{.Id}}" data-parent="{{.ParentId}}">
-                                                    <div
-                                                        class="drag-handle p-[16px_0] min-w-[14px] opacity-[0.5] group-hover:opacity-100 cursor-pointer">
-                                                        <img src="/public/img/drag.svg" alt="">
-                                                    </div>
-                                                    <div class="accordion-item grow max-w-[573px] ">
-                                                        <button
-                                                            class="bg-[#F0F0F0] p-[12px_20px] rounded-[8px] w-full border-[#EBEBEB] brder border-solid justify-between flex items-center mb-[8px] h-[48px] collapsed"
-                                                            type="button" data-bs-toggle="collapse"
-                                                            data-bs-target="#collapse{{.Id}}" aria-expanded="false"
-                                                            aria-controls="collapse{{.Id}}">
-                                                            <p
-                                                                class="text-sm font-normal leading-[20px] text-[#252525] text-start line-clamp-1">
-                                                                {{.Name}}</p>
-                                                            <div class="flex items-center gap-[10px]">
-                                                                <p
-                                                                    class="text-[13px] font-light text-[#757575] leading-[16px] line-clamp-1">
-                                                                    {{.Name}}</p>
-                                                                <img src="/public/img/accord-arrow.svg" alt="">
-                                                            </div>
-                                                        </button>
-
-                                                        <div id="collapse{{.Id}}"
-                                                            class="accordion-collapse [&amp;.collapse]:!visible collapse"
-                                                            data-bs-parent="#accordionExample1" style="">
-                                                            <div
-                                                                class="accordion-body p-[24px_14px_20px] border border-solid border-[#E0E0E0] rounded-[8px]">
-                                                                <input type="text" placeholder="Navigation Lable"
-                                                                    value="{{.Name}}" maxlength="300" data-desc="{{.Description}}"
-                                                                    class="labelname  [&+label]:text-[#F26674] [&+label]:font-normal [&+label]:text-xs p-[15px_14px] border border-solid border-[#EDEDED] rounded-[4px] h-[48px] text-[14px] leading-light placeholder:text-[#8A8A8A] w-full mb-[24px]">
-                                                                <label id="lablename-error"
-                                                                    class="lablename-error error hidden">*Please
-                                                                    Enter
-                                                                    300 Characters Only</label>
-
-                                                                <!-- Toolbar - UNIQUE ID per menu item -->
-                                                                <div id="toolbar-container-{{.Id}}" class="">
-                                                                    <span class="ql-formats">
-                                                                        <button class="ql-bold" title="Bold"></button>
-                                                                        <button class="ql-italic"
-                                                                            title="Italic"></button>
-                                                                    </span>
-                                                                    <span class="ql-formats">
-                                                                        <button class="ql-list"
-                                                                            value="ordered"></button>
-                                                                        <button class="ql-list" value="bullet"></button>
-                                                                        <button class="ql-list" value="check"></button>
-                                                                    </span>
-                                                                </div>
-
-                                                                <!-- Editor - UNIQUE ID per menu item -->
-                                                                <div id="editor-{{.Id}}" data-description="{{.Description}}"
-                                                                    class="quill-editor-container border border-[#EDEDED] rounded-[4px] min-h-[120px] bg-white">{{.HtmlDescription}}
-                                                                </div>
-
+                                                        {{ if eq .ParentId $level2Id }}
+                                                            <div class="childdiv flex items-start gap-[10px] mt-[8px] first-of-type:mt-0 w-full group ms-[40px]"
+                                                                data-id="{{.Id}}" data-parent="{{.ParentId}}">
                                                                 <div
-                                                                    class="{{if .ImagePath}}{{else}}hidden{{end}} imageRemoveDiv flex mb-[24px] mt-[24px] max-[1300px]:mb-[16px] last-of-type:mb-0">
-                                                                    <p
-                                                                        class="ImageName text-[14px] font-normal leading-[18px] text-[#10A37F] mb-[8px]">
-                                                                        {{.ImageName}}
-                                                                    </p>
-                                                                    <input type="hidden" class="svgDelete" value="">
-                                                                    <span
-                                                                        class="{{if .ImagePath}}{{else}}hidden{{end}} deleteimg pl-[10px] cursor-pointer "><img
-                                                                            src="/public/img/delete-drop.svg"
-                                                                            alt=""></span>
-
+                                                                    class="drag-handle p-[16px_0] min-w-[14px] opacity-[0.5] group-hover:opacity-100 cursor-pointer">
+                                                                    <img src="/public/img/drag.svg" alt="">
                                                                 </div>
-
-
-                                                                <div
-                                                                    class="  {{if .ImagePath}}hidden {{end}} imgupldiv mt-[24px] flex flex-col gap-1.5">
-
-                                                                    <input type="hidden" class="svgval" value="">
+                                                                <div class="accordion-item grow max-w-[573px]">
                                                                     <button
-                                                                        class="p-[9px_10px] w-full flex justify-center items-center relative w-fit rounded cursor-pointer gap-1 bg-[#F9F9F9] hover:bg-[#e0e0e0] border-[#E6E6E6] border border-solid">
-                                                                        <img src="/public/img/upload-folder.svg" alt="">
-                                                                        <p
-                                                                            class="text-[14px] font-normal leading-[18px] text-[#616161]">
-                                                                            Upload Icon
-                                                                        </p>
-                                                                        <input type="file" accept=".svg"
-                                                                            class="imguploadd absolute w-full h-full opacity-0 text-[0] cursor-pointer top-0 left-0">
-                                                                    </button>
-                                                                    <p
-                                                                        class="svgins text-[12px] text-[#8A8A8A] mb-[20px] text-right">
-                                                                        Only *SVG files are allowed
-                                                                    </p>
-                                                                </div>
-                                                                <input type="text" placeholder="Path link"
-                                                                    value="{{.UrlPath}}" {{if ne .Type `custom_url`}}
-                                                                    disabled {{end}}
-                                                                    class="p-[15px_14px] {{if ne .Type `custom_url`}} opacity-[0.5]{{end}} border border-solid border-[#EDEDED] rounded-[4px] h-[48px] text-[14px] leading-light placeholder:text-[#8A8A8A] w-full mb-[24px]">
-                                                                <div class="chk-group chk-group-label ">
-                                                                    <input type="checkbox" {{if eq .SeparateWindow
-                                                                        1}}checked{{end}}
-                                                                        class="separatewindow hidden peer "
-                                                                        id="separatewindow{{.Id}}"
-                                                                        value="{{if eq .SeparateWindow 1}}1{{else}}0{{end}}"
-                                                                        onclick="this.value = this.checked ? 1 : 0;">
-                                                                    <label for="separatewindow{{.Id}}"
-                                                                        class="h-[14px] relative cursor-pointer flex gap-[10px] mb-[15px] items-center text-[14px] font-normal leading-[1] text-[#262626] tracking-[0.005em]
-                                                           before:bg-transparent before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box-grey.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box-green.svg')]">
-                                                                        <p
-                                                                            class="text-[#252525] text-[13px] font-light mb-0">
-                                                                            {{$Translate.Menu.SeparateWindow}}</p>
-                                                                    </label>
-                                                                </div>
-
-                                                                <!-- <div class="flex flex-col gap-1.5">
-                                                    <p class="mb-0 font-normal text-[#152027] text-sm">
-                                                        <input id="separatewindow" type="checkbox" class="pr-3"
-                                                            name="separatewindow"
-                                                            value="{{if eq .SeparateWindow 1}}1{{else}}0{{end}}"
-                                                            onclick="this.value = this.checked ? 1 : 0;" />
-                                                        {{$Translate.Menu.SeparateWindow}}
-                                                    </p>
-
-
-                                                </div> -->
-                                                                <div class="flex items-center justify-end gap-[10px]">
-                                                                    <a href="#" id="" data-id="{{.Id}}"
-                                                                        data-bs-toggle="collapse"
+                                                                        class="bg-[#F0F0F0] p-[12px_20px] rounded-[8px] w-full border-[#EBEBEB] brder border-solid justify-between flex items-center mb-[8px] h-[48px] collapsed"
+                                                                        type="button" data-bs-toggle="collapse"
                                                                         data-bs-target="#collapse{{.Id}}"
                                                                         aria-expanded="false"
-                                                                        aria-controls="collapse{{.Id}}"
-                                                                        class="flex justify-center place-items-center bg-[#ffffff] hover:bg-[#F5F5F5] px-[14px] py-[7px] rounded-[4px] w-fit h-[32px] font-light text-[14px] text-center leading-tight tracking-[0.7px] whitespace-nowrap border border-solid border-[#E6E6E6] text-[#989898]">
-                                                                        Cancel
-                                                                    </a>
-                                                                    <a href="#" id="updatebtn" data-id="{{.Id}}"
-                                                                        data-type="{{.Type}}" data-typeid="{{.TypeId}}"
-                                                                        data-name="{{.Name}}"
-                                                                        data-parent="{{.ParentId}}"
-                                                                        class="flex justify-center place-items-center bg-[#10A37F] hover:bg-[#148569] px-[14px] py-[7px] rounded-[4px] w-fit h-[32px] font-normal text-[14px] text-white text-center leading-tight tracking-[0.7px] whitespace-nowrap">
-                                                                        Save
-                                                                    </a>
+                                                                        aria-controls="collapse{{.Id}}">
+                                                                        <p
+                                                                            class="text-sm font-normal leading-[20px] text-[#252525] text-start line-clamp-1">
+                                                                            {{.Name}}</p>
+                                                                        <div class="flex items-center gap-[10px]">
+                                                                            <p
+                                                                                class="text-[13px] font-light text-[#757575] leading-[16px] line-clamp-1">
+                                                                                {{.Name}}</p>
+                                                                            <img src="/public/img/accord-arrow.svg"
+                                                                                alt="">
+                                                                        </div>
+                                                                    </button>
+                                                                    <div id="collapse{{.Id}}"
+                                                                        class="accordion-collapse [&amp;.collapse]:!visible collapse"
+                                                                        data-bs-parent="#accordionExample1">
+                                                                        <div
+                                                                            class="accordion-body p-[24px_14px_20px] border border-solid border-[#E0E0E0] rounded-[8px]">
+                                                                            <input type="text"
+                                                                                placeholder="Navigation Lable"
+                                                                                value="{{.Name}}" maxlength="300"
+                                                                                data-desc="{{.Description}}" data-group="{{$.menudetails.MenuGroup}}"
+                                                                                class="labelname [&+label]:text-[#F26674] [&+label]:font-normal [&+label]:text-xs p-[15px_14px] border border-solid border-[#EDEDED] rounded-[4px] h-[48px] text-[14px] leading-light placeholder:text-[#8A8A8A] w-full mb-[24px]">
+                                                                            <label id="lablename-error"
+                                                                                class="lablename-error error hidden">*Please
+                                                                                Enter 300 Characters Only</label>
+                                                                            <div id="toolbar-container-{{.Id}}">
+                                                                                <span class="ql-formats"><button
+                                                                                        class="ql-bold"
+                                                                                        title="Bold"></button><button
+                                                                                        class="ql-italic"
+                                                                                        title="Italic"></button></span>
+                                                                                <span class="ql-formats"><button
+                                                                                        class="ql-list"
+                                                                                        value="ordered"></button><button
+                                                                                        class="ql-list"
+                                                                                        value="bullet"></button><button
+                                                                                        class="ql-list"
+                                                                                        value="check"></button></span>
+                                                                            </div>
+                                                                            <div id="editor-{{.Id}}"
+                                                                                data-description="{{.Description}}"
+                                                                                class="quill-editor-container border border-[#EDEDED] rounded-[4px] min-h-[120px] bg-white">
+                                                                                {{.HtmlDescription}}</div>
+                                                                            <div
+                                                                                class="{{if .ImagePath}}{{else}}hidden{{end}} imageRemoveDiv flex mb-[24px] mt-[24px] max-[1300px]:mb-[16px] last-of-type:mb-0">
+                                                                                <p
+                                                                                    class="ImageName text-[14px] font-normal leading-[18px] text-[#10A37F] mb-[8px]">
+                                                                                    {{.ImageName}}</p>
+                                                                                <input type="hidden" class="svgDelete"
+                                                                                    value="">
+                                                                                <span
+                                                                                    class="{{if .ImagePath}}{{else}}hidden{{end}} deleteimg pl-[10px] cursor-pointer"><img
+                                                                                        src="/public/img/delete-drop.svg"
+                                                                                        alt=""></span>
+                                                                            </div>
+                                                                            <div
+                                                                                class="{{if .ImagePath}}hidden {{end}} imgupldiv mt-[24px] flex flex-col gap-1.5">
+                                                                                <input type="hidden" class="svgval"
+                                                                                    value="">
+                                                                                <button
+                                                                                    class="p-[9px_10px] w-full flex justify-center items-center relative w-fit rounded cursor-pointer gap-1 bg-[#F9F9F9] hover:bg-[#e0e0e0] border-[#E6E6E6] border border-solid">
+                                                                                    <img src="/public/img/upload-folder.svg"
+                                                                                        alt="">
+                                                                                    <p
+                                                                                        class="text-[14px] font-normal leading-[18px] text-[#616161]">
+                                                                                        Upload Icon</p>
+                                                                                    <input type="file" accept=".svg"
+                                                                                        class="imguploadd absolute w-full h-full opacity-0 text-[0] cursor-pointer top-0 left-0">
+                                                                                </button>
+                                                                                <p
+                                                                                    class="svgins text-[12px] text-[#8A8A8A] mb-[20px] text-right">
+                                                                                    Only *SVG files are allowed</p>
+                                                                            </div>
+                                                                            <input type="text" placeholder="Path link"
+                                                                                value="{{.UrlPath}}" {{if ne .Type
+                                                                                `custom_url`}} disabled {{end}}
+                                                                                class="p-[15px_14px] {{if ne .Type `custom_url`}} opacity-[0.5]{{end}} border border-solid border-[#EDEDED] rounded-[4px] h-[48px] text-[14px] leading-light placeholder:text-[#8A8A8A] w-full mb-[24px]">
+                                                                            <div class="chk-group chk-group-label">
+                                                                                <input type="checkbox" {{if eq
+                                                                                    .SeparateWindow 1}}checked{{end}}
+                                                                                    class="separatewindow hidden peer"
+                                                                                    id="separatewindow{{.Id}}"
+                                                                                    value="{{if eq .SeparateWindow 1}}1{{else}}0{{end}}"
+                                                                                    onclick="this.value = this.checked ? 1 : 0;">
+                                                                                <label for="separatewindow{{.Id}}"
+                                                                                    class="h-[14px] relative cursor-pointer flex gap-[10px] mb-[15px] items-center text-[14px] font-normal leading-[1] text-[#262626] tracking-[0.005em] before:bg-transparent before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box-grey.svg')] before:bg-no-repeat before:bg-contain before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box-green.svg')]">
+                                                                                    <p
+                                                                                        class="text-[#252525] text-[13px] font-light mb-0">
+                                                                                        {{$Translate.Menu.SeparateWindow}}
+                                                                                    </p>
+                                                                                </label>
+                                                                            </div>
+                                                                            <div
+                                                                                class="flex items-center justify-end gap-[10px]">
+                                                                                <a href="#" data-id="{{.Id}}"
+                                                                                    data-bs-toggle="collapse"
+                                                                                    data-bs-target="#collapse{{.Id}}"
+                                                                                    aria-expanded="false"
+                                                                                    aria-controls="collapse{{.Id}}"
+                                                                                    class="flex justify-center place-items-center bg-[#ffffff] hover:bg-[#F5F5F5] px-[14px] py-[7px] rounded-[4px] w-fit h-[32px] font-light text-[14px] text-center leading-tight tracking-[0.7px] whitespace-nowrap border border-solid border-[#E6E6E6] text-[#989898]">Cancel</a>
+                                                                                <a href="#" id="updatebtn"
+                                                                                    data-id="{{.Id}}"
+                                                                                    data-type="{{.Type}}"
+                                                                                    data-typeid="{{.TypeId}}"
+                                                                                    data-name="{{.Name}}"
+                                                                                    data-parent="{{.ParentId}}"
+                                                                                    class="flex justify-center place-items-center bg-[#10A37F] hover:bg-[#148569] px-[14px] py-[7px] rounded-[4px] w-fit h-[32px] font-normal text-[14px] text-white text-center leading-tight tracking-[0.7px] whitespace-nowrap">Save</a>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
+                                                                <div><button
+                                                                        class="menuitemeditbtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
+                                                                        data-id="{{.Id}}" data-name="{{.Name}}"
+                                                                        data-bs-target="#modalIddMenuItem"
+                                                                        data-bs-toggle="modal"><img
+                                                                            src="/public/img/edit.svg" alt=""></button>
+                                                                </div>
+                                                                <div class="w-[40px]"><button
+                                                                        class="menuitemdeletebtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
+                                                                        data-id="{{.Id}}" data-name="{{.Name}}"
+                                                                        data-bs-target="#deleteModal"
+                                                                        data-bs-toggle="modal"><img
+                                                                            src="/public/form-img/img/delete.svg"
+                                                                            alt=""></button></div>
                                                             </div>
-                                                        </div>
-                                                    </div>
-                                                    <!-- <div>
-                                                    <button
-                                                        class="menuitemeditbtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
-                                                        data-id="{{.Id}}" data-name="{{.Name}}"
-                                                        data-bs-target="#modalIdd2" data-bs-toggle="modal"> <img
-                                                            src="/public/img/edit.svg" alt=""></button>
-                                                </div> -->
-                                                    <div class="w-[40px]">
-                                                        <button
-                                                            class="pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
-                                                            id="menuitemdeletebtn" data-id="{{.Id}}"
-                                                            data-name="{{.Name}}" data-bs-target="#deleteModal"
-                                                            data-bs-toggle="modal"> <img
-                                                                src="/public/form-img/img/delete.svg" alt=""></button>
-                                                    </div>
-                                                </div>
                                                             {{ end }}
                                                             {{ end }}
                                                         </div>
-                                                        {{ end }}
-
+                                                        </div>
+                                                    <div>
+                                                        <button
+                                                            class="menuitemeditbtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
+                                                            data-id="{{.Id}}" data-name="{{.Name}}"
+                                                            data-bs-target="#modalIddMenuItem" data-bs-toggle="modal">
+                                                            <img src="/public/img/edit.svg" alt=""></button>
                                                     </div>
-                                                    <!-- <div>
-                                                    <button
-                                                        class="menuitemeditbtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
-                                                        data-id="{{.Id}}" data-name="{{.Name}}"
-                                                        data-bs-target="#modalIdd2" data-bs-toggle="modal"> <img
-                                                            src="/public/img/edit.svg" alt=""></button>
-                                                </div> -->
                                                     <div class="w-[40px]">
                                                         <button
-                                                            class="pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
-                                                            id="menuitemdeletebtn" data-id="{{.Id}}"
-                                                            data-name="{{.Name}}" data-bs-target="#deleteModal"
-                                                            data-bs-toggle="modal"> <img
+                                                            class="menuitemdeletebtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
+                                                            data-id="{{.Id}}" data-name="{{.Name}}"
+                                                            data-bs-target="#deleteModal" data-bs-toggle="modal"> <img
                                                                 src="/public/form-img/img/delete.svg" alt=""></button>
                                                     </div>
                                                 </div>
-                                            {{ end }}
-                                            {{ end }}
+                                                {{ end }}
+                                                {{ end }}
                                             </div>
-                                            {{ end }}
                                         </div>
-                                        <!-- <div>
-                                        <button
-                                            class="menuitemeditbtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
-                                            data-id="{{.Id}}" data-name="{{.Name}}" data-bs-target="#modalIdd2"
-                                            data-bs-toggle="modal"> <img src="/public/img/edit.svg" alt=""></button>
-                                    </div> -->
+                                        <div>
+                                            <button
+                                                class="menuitemeditbtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
+                                                data-id="{{.Id}}" data-name="{{.Name}}"
+                                                data-bs-target="#modalIddMenuItem" data-bs-toggle="modal"> <img
+                                                    src="/public/img/edit.svg" alt=""></button>
+                                        </div>
 
                                         <div>
                                             <button
-                                                class="pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
-                                                id="menuitemdeletebtn" data-id="{{.Id}}" data-name="{{.Name}}"
-                                                data-bs-target="#deleteModal" data-bs-toggle="modal"> <img
-                                                    src="/public/form-img/img/delete.svg" alt=""></button>
+                                                class="menuitemdeletebtn pt-[16px] opacity-[0.5] group-hover:opacity-100 cursor-pointer"
+                                                data-id="{{.Id}}" data-name="{{.Name}}" data-bs-target="#deleteModal"
+                                                data-bs-toggle="modal"> <img src="/public/form-img/img/delete.svg"
+                                                    alt=""></button>
                                         </div>
                                     </div>
                                 </div>
@@ -1479,13 +1451,14 @@
 
 <!--Create New AI Module-->
 
-<div class="right modal fade" id="modalIdd2" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+<div class="right modal fade" id="modalIddMenuItem" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
     role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
     <form action="/admin/website/menu/createmenuitems?webid={{.websitedetail.Id}}" name="createmenu" method="POST"
         autocomplete="off" id="menuitemform">
         <input type="hidden" name="csrf" value="{{.csrf}}">
         <input type="hidden" name="formmode" id="formmode" value="1">
         <input type="hidden" name="menu_id" id="menu_id" value="{{.menuid}}">
+        <input type="hidden" id="menu_id_default" value="{{.menuid}}">
         <input type="hidden" name="type" id="menutype" class="menutype" value="">
         <input type="hidden" class="webid" name="webid" value="{{.websitedetail.Id}}" data-id="{{.websitedetail.Id}}">
         <input type="hidden" name="parentmenu_id" class="parentmenu_id" value="{{.menuid}}">
@@ -1493,6 +1466,7 @@
         <input type="hidden" name="menuitem_id" class="menuitem_id" value="">
         <input type="hidden" name="menu_typeid" class="menu_typeid" value="">
         <input type="hidden" name="parentmenu_grouptype" id="parentmenu_grouptype" value="{{.menudetails.MenuGroup}}">
+        <input type="hidden" name="slug_name" id="slug_name" value="">
 
         <div class="modal-dialog modal-dialog-scrollable max-w-[580px]" role="document">
             <div class="rounded-none modal-content b-0">
@@ -1522,6 +1496,94 @@
                                         name="menu_name"
                                         class="menuitemname focus:!border-[#373737] [&amp;+label]:text-[#F26674] [&amp;+label]:font-normal [&amp;+label]:text-xs  (error label tailwind css) bg-white p-3 border border-[#EDEDED] rounded-[4px] w-full h-[48px] font-normal text-bold-black text-sm" />
                                 </div>
+
+                                <div class="flex flex-col gap-1.5">
+                                    <p class="mb-0 font-normal text-bold-black text-sm">Menu Level</p>
+                                    <select name="menu_level" id="menuLevelSelect"
+                                        class="menuLevelSelect focus:!border-[#373737] bg-white p-3 border border-[#EDEDED] rounded-[4px] w-full h-[48px] font-normal text-bold-black text-sm">
+                                        <option value="1">Level 1 (Top Level)</option>
+                                        <option value="2">Level 2 (Child)</option>
+                                        <option value="3">Level 3 (Sub-Child)</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex-col gap-1.5 parentMenuItemDiv hidden">
+                                    <p class="mb-0 font-normal text-bold-black text-sm">Parent Menu Item</p>
+                                    <div class="dropdown">
+                                        <a href="javascript:void(0);"
+                                            class="parentMenuItemTrigger gap-[6px] rounded-[4px] p-[12px] h-[36px] bg-[#FCFBFC] border-[#EDEDED] border-[1px] text-bold-black text-sm font-normal w-full flex items-center bg-[url('/public/img/property-arrow.svg')] bg-no-repeat bg-[right_12px_center] cursor-pointer"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <p class="text-[#717171] parentMenuItemText">Select Parent</p>
+                                        </a>
+                                        <input type="hidden" name="parent_menu_item_id" id="parentMenuItemId" value="">
+                                        <ul class="parentMenuItemDropdown dropdown-menu dropdown-value w-full border-0 rounded-[8px]
+                                            shadow-[0px_8px_24px_-4px_#0000001F] p-[0px_0_4px] !mt-[4px] overflow-auto"
+                                            style="height: 230px; overflow: auto;">
+
+                                            <div class="sticky top-0 bg-white z-10">
+                                                <div class="px-[12px] py-[8px] relative">
+                                                    <input type="text" name="keyword" placeholder="Search Parent Items"
+                                                        class="searchParentMenuItem search text-xs font-light text-[#AAAAAA] leading-[15px] border-[1px] border-solid border-[#ECECEC] block w-full bg-no-repeat bg-[left_12px_center] p-[8px_12px_8px_40px] rounded-[3px] bg-[url('/public/img/category-search.svg')]">
+                                                </div>
+                                            </div>
+
+                                            {{$menuid := .menuid}}
+                                            {{range .menuitemslist}}
+                                            {{if eq .ParentId $menuid}}
+                                            <li class="parent-menu-item p-[9px_24px] border-b border-[#EDEDED] list-none"
+                                                data-level="2" data-parent-id="{{.Id}}" data-search-text="{{.Name}}">
+                                                <a href="javascript:void(0);"
+                                                    class="parentMenuItemOption block text-[14px] text-[#262626] hover:bg-[#F5F5F5] cursor-pointer">
+                                                    <span class="inline-flex items-center space-x-[6px] text-[12px] font-normal leading-none text-[#555555]
+                                                        after:inline-block after:ml-[6px] after:bg-[url('/public/img/path-arrow.svg')] after:w-[8px] after:h-[8px] after:bg-no-repeat after:bg-[length:6px_8px] after:bg-center
+                                                        last-of-type:after:hidden">
+                                                        {{.Name}}
+                                                    </span>
+                                                </a>
+                                            </li>
+                                            {{$level1Name := .Name}}
+                                            {{$level1Id := .Id}}
+                                            {{range $menuitemslist}}
+                                            {{if eq .ParentId $level1Id}}
+                                            <li class="parent-menu-item p-[9px_24px] border-b border-[#EDEDED] list-none"
+                                                data-level="3" data-parent-id="{{.Id}}"
+                                                data-search-text="{{$level1Name}} {{.Name}}">
+                                                <a href="javascript:void(0);"
+                                                    class="parentMenuItemOption block text-[14px] text-[#262626] hover:bg-[#F5F5F5] cursor-pointer">
+                                                    <span
+                                                        class="inline-flex items-center space-x-[6px] text-[12px] font-normal leading-none text-[#555555]
+                                                        after:inline-block after:ml-[6px] after:bg-[url('/public/img/path-arrow.svg')] after:w-[8px] after:h-[8px] after:bg-no-repeat after:bg-[length:6px_8px] after:bg-center">
+                                                        {{$level1Name}}
+                                                    </span>
+                                                    <span class="inline-flex items-center space-x-[6px] text-[12px] font-normal leading-none text-[#555555]
+                                                        after:inline-block after:ml-[6px] after:bg-[url('/public/img/path-arrow.svg')] after:w-[8px] after:h-[8px] after:bg-no-repeat after:bg-[length:6px_8px] after:bg-center
+                                                        last-of-type:after:hidden">
+                                                        {{.Name}}
+                                                    </span>
+                                                </a>
+                                            </li>
+                                            {{end}}
+                                            {{end}}
+                                            {{end}}
+                                            {{end}}
+
+                                            <li class="noParentData-found" style="display: none;">
+                                                <div class="max-w-[328px] mx-auto text-center m-[20px_16px_40px]">
+                                                    <div class="text-center mx-auto w-[48px]">
+                                                        <img src="/public/img/noFilter.svg" alt="noFilter">
+                                                    </div>
+                                                    <h2
+                                                        class="text-[#262626] text-center text-[14px] font-medium leading-[22.5px] mb-[6px]">
+                                                        No items found</h2>
+                                                    <p
+                                                        class="text-[#717171] text-center text-[12px] font-normal leading-[15px] mb-[8px]">
+                                                        No parent items available for this level</p>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
                                 <div class=" flex flex-col gap-1.5">
                                     <p class="mb-0 font-normal text-bold-black text-sm">
                                         Menu Item Icon
@@ -1696,7 +1758,9 @@
                                         <a href="javascript:void(0);" id="triggerId"
                                             class="gap-[6px] rounded-[4px] p-[12px] h-[36px] bg-[#FCFBFC] border-[#EDEDED] border-[1px] text-bold-black text-sm font-normal w-full  flex items-center bg-[url('/public/img/property-arrow.svg')] bg-no-repeat bg-[right_12px_center] cursor-pointer"
                                             data-bs-toggle="dropdown" aria-expanded="false">
-                                            <p class="text-[#717171] selectpage">Select Page</p>
+                                            <p
+                                                class="text-[#717171] selectpage overflow-hidden text-ellipsis whitespace-nowrap">
+                                                Select Page</p>
 
                                         </a>
                                         <input type="hidden" name="subcategoryid" value="" id="cid"
@@ -1755,7 +1819,9 @@
                                         <a href="javascript:void(0);" id="triggerId"
                                             class="gap-[6px] rounded-[4px] p-[12px] h-[36px] bg-[#FCFBFC] border-[#EDEDED] border-[1px] text-bold-black text-sm font-normal w-full  flex items-center bg-[url('/public/img/property-arrow.svg')] bg-no-repeat bg-[right_12px_center] cursor-pointer"
                                             data-bs-toggle="dropdown" aria-expanded="false">
-                                            <p class="text-[#717171]">Select Listing</p>
+                                            <p
+                                                class="text-[#717171] selectlisting overflow-hidden text-ellipsis whitespace-nowrap">
+                                                Select Listing</p>
 
                                         </a>
                                         <input type="hidden" name="listingsids" value="" id="listingsids"
@@ -1772,16 +1838,15 @@
                                                 </div>
                                             </div>
                                             {{range .listinglist}}
-                                            <li class="p-[9px_24px] border-b border-[#EDEDED]" data-id="{{.Id}}">
-                                                <div class="chk-group chk-group-label">
-                                                    <input type="checkbox" id="Check{{.Id}}" data-id="{{.Id}}"
-                                                        title="{{.Title}}" class="hidden peer selected-listings">
-                                                    <label for="Check{{.Id}}"
-                                                        class="relative cursor-pointer flex space-x-[6px] items-center mb-0 text-[12px] font-normal leading-none text-[#555555] tracking-[0.005em]
-                before:bg-transparent before:min-w-[14px] before:w-[14px] before:h-[14px] before:inline-block before:relative before:align-middle before:cursor-pointer before:bg-[url('/public/img/unchecked-box.svg')] before:bg-no-repeat before:bg-contain before:mr-[6px] before:-webkit-appearance-none peer-checked:before:bg-[url('/public/img/checked-box.svg')]">
+                                            <li class="catrgory-dropdownlistt">
+                                                <a href="javascript:void(0);" data-id="{{.Id}}"
+                                                    data-slug="{{.EntrySlug}}"
+                                                    class="selectlistingname drp category-path-list relative flex space-x-[6px] items-center mb-0 text-[14px] font-normal leading-none text-[#262626] tracking-[0.005em] p-[8px_12px] hover:bg-[#F5F5F5] cursor-pointer">
+                                                    <span
+                                                        class="para categorylistname inline-flex items-center gap-[6px] text-[12px] font-normal leading-none text-[#555555]">
                                                         {{.Title}}
-                                                    </label>
-                                                </div>
+                                                    </span>
+                                                </a>
                                             </li>
                                             {{end}}
                                             <li class="noData-foundWrapperr" style="display: none;">
@@ -1884,7 +1949,9 @@
                                         <a href="javascript:void(0);" id="triggerId"
                                             class="gap-[6px] rounded-[4px] p-[12px] h-[36px] bg-[#FCFBFC] border-[#EDEDED] border-[1px] text-bold-black text-sm font-normal w-full  flex items-center bg-[url('/public/img/property-arrow.svg')] bg-no-repeat bg-[right_12px_center] cursor-pointer"
                                             data-bs-toggle="dropdown" aria-expanded="false">
-                                            <p class="text-[#717171] selectchannel">Select Channel</p>
+                                            <p
+                                                class="text-[#717171] selectchannel overflow-hidden text-ellipsis whitespace-nowrap">
+                                                Select Channel</p>
 
                                         </a>
                                         <input type="hidden" name="subcategoryid" value="" id="cid"
@@ -1994,8 +2061,7 @@
 
 <div class="right modal fade" id="modalId3" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
     role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
-    <form action="/admin/website/menu/updatemenu" name="createmenu" method="POST"
-        id="menuform">
+    <form action="/admin/website/menu/updatemenu" name="createmenu" method="POST" id="menuform">
         <div class="modal-dialog modal-dialog-scrollable max-w-[580px]" role="document">
 
             <div class="rounded-none modal-content b-0">
@@ -2006,7 +2072,7 @@
                 <input type="hidden" name="menupageno" id="menupageno" value="">
                 <div class="flex justify-between items-center p-[59px_30px_22px] max-[1300px]:p-[16px_30px] ">
                     <h5 class="mb-0 font-medium text-bold-black text-base" id="modalTitleIdd">
-                        {{$Translate.Menu.CreateNewMenu}} 
+                        {{$Translate.Menu.CreateNewMenu}}
                     </h5>
                     <div class="flex gap-3">
                         <a href="#" data-bs-dismiss="modal" class="flex justify-center items-center cancelbtn">
@@ -2042,111 +2108,105 @@
                                         class="focus:!border-[#373737] menu_desc [&amp;+label]:text-[#F26674] [&amp;+label]:font-normal [&amp;+label]:text-xs  (error label tailwind css) bg-white p-3 border border-[#EDEDED] rounded-[4px] w-full h-120 font-normal text-bold-black text-sm text-start resize-none"></textarea>
                                 </div>
 
-                                 <!-- Template Dropdown -->
+                                <!-- Template Dropdown -->
 
-                                 <div class="dropdown dropdown-template">
-                  <a href="javascript:void(0);" id="menu-group-head"
-                      class="border font-normal border-[#EDEDED] bg-white pd-3 h-[48px] rounded-[4px] flex items-center bg-[url('/public/img/property-arrow.svg')] bg-no-repeat bg-[right_12px_center]"
-                      data-bs-toggle="dropdown" aria-expanded="false">
-                      Choose Menu Group
-                  </a>
-          
-                  <ul class="dropdown-menu w-full border-0 rounded-[4px] shadow-[0px_8px_24px_-4px_#0000001F] p-[4px_0] !mt-[4px]">
-                    
-                      <li>
-                          <a href="javascript:void(0);" data-value="picco-service"
-                              class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                             Picco Service
-                          </a>
-                      </li>
-                      <li>
-                        <a href="javascript:void(0);" data-value="picco-talent"
-                            class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                            Picco Talent
-                        </a>
-                    </li>   <li>
-                      <a href="javascript:void(0);" data-value="picco-support"
-                          class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                          Picco Support
-                      </a>
-                  </li>   <li>
-                    <a href="javascript:void(0);" data-value="picco-labs"
-                        class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                        Picco Labs
-                    </a>
-                </li>   <li>
-                  <a href="javascript:void(0);" data-value="picco-ai"
-                      class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                      Picco AI 
-                  </a>
-              </li>
-               <a href="javascript:void(0);" data-value="picco-startup"
-                      class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                      Picco Startup
-                  </a>
-              </li>
-              <li>
-                      <a href="javascript:void(0);" data-value="footer"
-                          class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                          Footer
-                      </a>
-                  </li>
-              <li>
-                      <a href="javascript:void(0);" data-value="default"
-                          class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                          Default
-                      </a>
-                  </li>
-                  </ul>
-              </div>
-         
-              <input type="hidden" id="menu_group" name="menu_group" class="focus:!border-[#373737] [&amp;+label]:text-[#F26674] [&amp;+label]:font-normal [&amp;+label]:text-xs  (error label tailwind css)  bg-white p-3 border border-[#EDEDED] rounded-[4px] w-full h-[48px] font-normal text-bold-black text-sm">
+                                <div class="dropdown dropdown-template">
+                                    <a href="javascript:void(0);" id="menu-group-head"
+                                        class="border font-normal border-[#EDEDED] bg-white pd-3 h-[48px] rounded-[4px] flex items-center bg-[url('/public/img/property-arrow.svg')] bg-no-repeat bg-[right_12px_center]"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                        Choose Menu Group
+                                    </a>
 
-              <div class="dropdown dropdown-template">
-                <a href="javascript:void(0);" id="menu-order-head"
-                    class="border font-normal border-[#EDEDED] bg-white pd-3 h-[48px] rounded-[4px] flex items-center bg-[url('/public/img/property-arrow.svg')] bg-no-repeat bg-[right_12px_center]"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-                    Choose Menu Order
-                </a>
-        
-                <ul class="dropdown-menu w-full border-0 rounded-[4px] shadow-[0px_8px_24px_-4px_#0000001F] p-[4px_0] !mt-[4px]">
-                    <li>
-                        <a href="javascript:void(0);" data-value="1"
-                            class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                           1
-                        </a>
-                    </li>
-                    <li>
-                      <a href="javascript:void(0);" data-value="2"
-                          class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                          2
-                      </a>
-                  </li>   <li>
-                    <a href="javascript:void(0);" data-value="3"
-                        class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                        3
-                    </a>
-                </li>   <li>
-                  <a href="javascript:void(0);" data-value="4"
-                      class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                      4
-                  </a>
-              </li>   <li>
-                <a href="javascript:void(0);" data-value="5"
-                    class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                    5
-                </a>
-            </li>
-            <li></li>
-                <a href="javascript:void(0);" data-value="6"
-                    class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
-                    6
-                </a>
-            </li>
-                </ul>
-            </div>
-       
-            <input type="hidden" id="menu_order" name="menu_order" class="focus:!border-[#373737] [&amp;+label]:text-[#F26674] [&amp;+label]:font-normal [&amp;+label]:text-xs  (error label tailwind css)  bg-white p-3 border border-[#EDEDED] rounded-[4px] w-full h-[48px] font-normal text-bold-black text-sm">
+                                    <ul
+                                        class="dropdown-menu w-full border-0 rounded-[4px] shadow-[0px_8px_24px_-4px_#0000001F] p-[4px_0] !mt-[4px]">
+
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="Headers"
+                                                class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                Headers
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="Footers"
+                                                class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                Footers
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="Products"
+                                                class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                Picco Ai
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="Resource"
+                                                class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                Resource
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="Default"
+                                                class="menu-group-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                Default
+                                            </a>
+                                        </li>
+
+                                    </ul>
+                                </div>
+
+                                <input type="hidden" id="menu_group" name="menu_group"
+                                    class="focus:!border-[#373737] [&amp;+label]:text-[#F26674] [&amp;+label]:font-normal [&amp;+label]:text-xs  (error label tailwind css)  bg-white p-3 border border-[#EDEDED] rounded-[4px] w-full h-[48px] font-normal text-bold-black text-sm">
+
+                                <div class="dropdown dropdown-template">
+                                    <a href="javascript:void(0);" id="menu-order-head"
+                                        class="border font-normal border-[#EDEDED] bg-white pd-3 h-[48px] rounded-[4px] flex items-center bg-[url('/public/img/property-arrow.svg')] bg-no-repeat bg-[right_12px_center]"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                        Choose Menu Order
+                                    </a>
+
+                                    <ul
+                                        class="dropdown-menu w-full border-0 rounded-[4px] shadow-[0px_8px_24px_-4px_#0000001F] p-[4px_0] !mt-[4px]">
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="1"
+                                                class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                1
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="2"
+                                                class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                2
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="3"
+                                                class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                3
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="4"
+                                                class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                4
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-value="5"
+                                                class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                                5
+                                            </a>
+                                        </li>
+                                        <li></li>
+                                        <a href="javascript:void(0);" data-value="6"
+                                            class="menu-order-list block p-[8px_16px] text-xs font-normal leading-4 text-[#262626] hover:bg-[#F5F5F5]">
+                                            6
+                                        </a>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <input type="hidden" id="menu_order" name="menu_order"
+                                    class="focus:!border-[#373737] [&amp;+label]:text-[#F26674] [&amp;+label]:font-normal [&amp;+label]:text-xs  (error label tailwind css)  bg-white p-3 border border-[#EDEDED] rounded-[4px] w-full h-[48px] font-normal text-bold-black text-sm">
 
 
                                 <div class="flexmt-[21px]">
@@ -2189,52 +2249,52 @@
 </div>
 {{template "footer" .}}
 <script>
-$(document).ready(function () {
-    $(document).on('shown.bs.collapse', '.accordion-collapse', function () {
-        var $collapse = $(this);
-        var menuId = $collapse.find('#updatebtn').data('id');
-        if (!menuId) return;
+    $(document).ready(function () {
+        $(document).on('shown.bs.collapse', '.accordion-collapse', function () {
+            var $collapse = $(this);
+            var menuId = $collapse.find('#updatebtn').data('id');
+            if (!menuId) return;
 
-        var $editor = $('#editor-' + menuId);
-        var $toolbar = $('#toolbar-container-' + menuId);
+            var $editor = $('#editor-' + menuId);
+            var $toolbar = $('#toolbar-container-' + menuId);
 
-        // Prevent double init
-        if ($editor.data('quill-initialized')) return;
-        if (!$editor.length || !$toolbar.length) return;
+            // Prevent double init
+            if ($editor.data('quill-initialized')) return;
+            if (!$editor.length || !$toolbar.length) return;
 
-        // Capture existing HTML
-        var existingHTML = $editor.html().trim();
-        
-        // Clear container
-        $editor.empty();
+            // Capture existing HTML
+            var existingHTML = $editor.html().trim();
 
-        // Use setTimeout(0) to defer init until after Bootstrap animation & reflow completes [web:3][web:16]
-        setTimeout(function() {
-            // Init Quill
-            var quill = new Quill($editor[0], {
-                theme: 'snow',
-                modules: {
-                    toolbar: $toolbar[0]
-                },
-                placeholder: 'Enter Your Description...',
-                readOnly: false  // Explicitly ensure editable [web:4]
-            });
+            // Clear container
+            $editor.empty();
 
-            // Restore content AFTER init completes
-            if (existingHTML) {
-                quill.clipboard.dangerouslyPasteHTML(existingHTML);
-            }
+            // Use setTimeout(0) to defer init until after Bootstrap animation & reflow completes [web:3][web:16]
+            setTimeout(function () {
+                // Init Quill
+                var quill = new Quill($editor[0], {
+                    theme: 'snow',
+                    modules: {
+                        toolbar: $toolbar[0]
+                    },
+                    placeholder: 'Enter Your Description...',
+                    readOnly: false  // Explicitly ensure editable [web:4]
+                });
 
-            // Focus after content load to activate selection/mouse handlers [web:7][web:10]
-            setTimeout(function() {
-                quill.focus({ preventScroll: true });
-            }, 10);
+                // Restore content AFTER init completes
+                if (existingHTML) {
+                    quill.clipboard.dangerouslyPasteHTML(existingHTML);
+                }
 
-            $editor.data('quill', quill);
-            $editor.data('quill-initialized', true);
-        }, 0);
+                // Focus after content load to activate selection/mouse handlers [web:7][web:10]
+                setTimeout(function () {
+                    quill.focus({ preventScroll: true });
+                }, 10);
+
+                $editor.data('quill', quill);
+                $editor.data('quill-initialized', true);
+            }, 0);
+        });
     });
-});
 
 </script>
 

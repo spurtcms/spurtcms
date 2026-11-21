@@ -5,40 +5,7 @@
 <section
     class="header-rht max-md:ms-0 max-md:max-w-full w-full max-w-[calc(100%-232px)] ml-auto {{if .gotemplatepageheader}}pt-0{{else}} pt-[0px]{{end}} max-sm:pt-[64px] min-h-screen">
 
-   {{template "commonheader" .}}
- <div class="">
-        <header class="md:hidden top-0 h-[90px] max-sm:h-[64px] right-0 z-20 fixed flex justify-end items-center gap-[6px] bg-white max-md:ms-0 p-[24px_16px_20px_16px] border-[#D9D9D9] border-b w-[calc(100%-232px)] max-md:w-full">
-            <div class="flex items-center gap-[6px] mr-auto">
-                <a href="javascript:void(0);" class="hidden place-items-center max-md:grid bg-[#F5F5F5] w-[32px] min-w-[32px] h-[32px]">
-                    <img src="/public/img/menu-button.svg" alt="toggle button" class="w-4 h-4 toggle-button">
-                </a>
-            </div>
-        </header>
- <section class="p-[12px_0px]">
-            <div class="flex justify-between border-b border-solid border-[#E6E6E6] h-[42px]">
-                <div id="widget-tabs" class="mb-0 flex flex-nowrap justify-between gap-[14px] px-[16px]">
-                    <ul class="nav nav-pills overflow-x-auto overflow-y-visible flex flex-nowrap mb-0 gap-[14px] max-sm:gap-[10px]" id="pills-tab" role="tablist">
-                        <li class="" role="presentation">
-                            <a href="/admin/browsetheme/configure/{{.web.TemplateId}}"
-                               class="max-sm:text-sm max-sm:leading-normal text-base font-normal leading-[20px] text-[#757575] [&.active]:text-[#10A37F] border-b-[2px] border-solid border-transparent [&.active]:!border-[#10A37F] p-[4px_8px_16px_8px] {{if eq .tabactive `widgets`}}active{{end}}">
-                               Widgets
-                            </a>
-                        </li>
-                        <li class="" role="presentation">
-                            <a href="/admin/browsetheme/templatesetting/{{.web.TemplateId}}"
-                               class="max-sm:text-sm max-sm:leading-normal text-base font-normal leading-[20px] text-[#757575] [&.active]:text-[#10A37F] border-b-[2px] border-solid border-transparent [&.active]:!border-[#10A37F] p-[4px_8px_16px_8px] {{if eq .tabactive `templatesetting`}}active{{end}}">
-                               Template Setting
-                            </a>
-                        </li>
-                        <li class="" role="presentation">
-                            <a href="/admin/website/seo"
-                               class="max-sm:text-sm max-sm:leading-normal text-base font-normal leading-[20px] text-[#757575] [&.active]:text-[#10A37F] border-b-[2px] border-solid border-transparent [&.active]:!border-[#10A37F] p-[4px_8px_16px_8px] {{if eq .tabactive `seo`}}active{{end}}">
-                               Seo
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+{{template "commonhead" .}}
 
     <section class=" ">
         <div class="p-[16px] lg:p-[14px_24px] border-b border-solid border-[#E8E8E8]">
@@ -46,7 +13,7 @@
         </div>
 
         <!-- Home Page -->
-        <form action="/admin/website/seopage" method="post" id="HomePage">
+        <form action="/admin/website/seopage?webid={{.websitedetail.Id}}" method="post" id="HomePage">
             <input type="hidden" name="csrf" value="{{.csrf}}">
 
             <div
@@ -108,7 +75,7 @@
         </form>
 
         <!-- Store -->
-        <form action="/admin/website/seopage" method="post" id="StoreData">
+        <form action="/admin/website/seopage?webid={{.websitedetail.Id}}" method="post" id="StoreData">
             <input type="hidden" name="csrf" value="{{.csrf}}">
 
             <div
@@ -242,7 +209,6 @@
         </div>
     </div>
 </form>
-    </section>
     </section>
 
     {{template "footer" .}}

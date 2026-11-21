@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
@@ -164,6 +163,52 @@ func CheckInterationReapt(name string, tenantid string) (bool, error) {
 
 	return true, nil
 }
+
+// func CheckInterationReapt(name string, tenantid string) (bool, error) {
+// 	var integration TblIntegration
+// 	err := DB.Table("tbl_integrations").Where("gateway_name = ? AND tenant_id = ?", name, tenantid).First(&integration).Error
+
+// 	if err != nil {
+// 		if errors.Is(err, gorm.ErrRecordNotFound) {
+// 			return false, nil
+// 		}
+// 		return false, err
+// 	}
+// 	return true, nil
+// }
+
+// func StripePayment(c *gin.Context, SubscriptionName string, SubscriptionAmount int64, SuccessURL string, CancelURL string) {
+// 	// Set your secret key for live/test mode
+// 	// stripe.Key = os.Getenv("Stripe_Secret_Key")
+
+// 	params := &stripe.CheckoutSessionParams{
+// 		LineItems: []*stripe.CheckoutSessionLineItemParams{
+// 			{
+// 				PriceData: &stripe.CheckoutSessionLineItemPriceDataParams{
+// 					Currency: stripe.String(string(stripe.CurrencyUSD)),
+// 					ProductData: &stripe.CheckoutSessionLineItemPriceDataProductDataParams{
+// 						Name: stripe.String(SubscriptionName),
+// 					},
+// 					UnitAmount: stripe.Int64(SubscriptionAmount),
+// 				},
+// 				Quantity: stripe.Int64(1),
+// 			},
+// 		},
+// 		Mode:       stripe.String(string(stripe.CheckoutSessionModePayment)),
+// 		SuccessURL: stripe.String(SuccessURL),
+// 		CancelURL:  stripe.String(CancelURL),
+// 	}
+
+// 	// Create the checkout session
+// 	s, err := session.New(params)
+// 	if err != nil {
+// 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+// 		return
+// 	}
+
+// 	// Redirect to the Stripe hosted Checkout page
+// 	c.JSON(http.StatusSeeOther, s.URL)
+// }
 
 func StripePayment(SubscriptionName string, SubscriptionAmount int64, SuccessURL string, CancelURL string, PaymentType string, MemberId string, MemberEmail string) (string, error) {
 	stripe.Key = os.Getenv("Stripe_Secret_Key")

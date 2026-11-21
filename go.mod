@@ -4,7 +4,6 @@ go 1.24.2
 
 require (
 	github.com/360EntSecGroup-Skylar/excelize v1.4.1
-	github.com/99designs/gqlgen v0.17.66
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.5.2
 	github.com/Azure/azure-sdk-for-go/sdk/storage/azblob v1.3.2
 	github.com/aws/aws-sdk-go v1.55.5
@@ -17,14 +16,13 @@ require (
 	github.com/sashabaranov/go-openai v1.30.3
 	github.com/spurtcms/auth v0.0.44
 	github.com/spurtcms/categories v0.0.33
-	github.com/spurtcms/channels v0.0.136
+	github.com/spurtcms/channels v0.0.148
 	github.com/spurtcms/forms-builders v0.0.34
 	github.com/spurtcms/member v0.0.27
 	github.com/spurtcms/member-access v0.0.10
 	github.com/spurtcms/team v0.0.40
 	github.com/spurtcms/team-roles v0.0.23
 	github.com/utrack/gin-csrf v0.0.0-20190424104817-40fb8d2c8fca
-	github.com/vektah/gqlparser/v2 v2.5.22
 	golang.org/x/crypto v0.43.0
 	golang.org/x/net v0.46.0
 	golang.org/x/oauth2 v0.22.0
@@ -38,9 +36,15 @@ require (
 	github.com/spurtcms/courses v0.0.31
 	github.com/spurtcms/listing v0.0.31
 	github.com/spurtcms/membership v0.0.26
-	github.com/spurtcms/menu v0.0.93
+	github.com/spurtcms/menu v0.0.103
 	github.com/stripe/stripe-go/v82 v82.1.0
 	gopkg.in/yaml.v2 v2.4.0
+)
+
+require (
+	github.com/google/go-cmp v0.6.0 // indirect
+	github.com/lib/pq v1.11.2 // indirect
+	github.com/stretchr/testify v1.10.0 // indirect
 )
 
 require (
@@ -48,12 +52,10 @@ require (
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.11.1 // indirect
 	github.com/Azure/azure-sdk-for-go/sdk/internal v1.5.2 // indirect
 	github.com/AzureAD/microsoft-authentication-library-for-go v1.2.2 // indirect
-	github.com/agnivade/levenshtein v1.2.1 // indirect
 	github.com/bytedance/sonic v1.11.6 // indirect
 	github.com/bytedance/sonic/loader v0.1.1 // indirect
 	github.com/cloudwego/base64x v0.1.4 // indirect
 	github.com/cloudwego/iasm v0.2.0 // indirect
-	github.com/cpuguy83/go-md2man/v2 v2.0.6 // indirect
 	github.com/dchest/uniuri v0.0.0-20160212164326-8902c56451e9 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.3 // indirect
 	github.com/gin-contrib/sse v0.1.0 // indirect
@@ -62,7 +64,7 @@ require (
 	github.com/go-playground/validator/v10 v10.20.0 // indirect
 	github.com/go-sql-driver/mysql v1.7.1 // indirect
 	github.com/goccy/go-json v0.10.2 // indirect
-	github.com/golang-jwt/jwt v3.2.2+incompatible
+	github.com/golang-jwt/jwt v3.2.2+incompatible // indirect
 	github.com/golang-jwt/jwt/v5 v5.2.1 // indirect
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/context v1.1.2 // indirect
@@ -85,19 +87,13 @@ require (
 	github.com/pelletier/go-toml/v2 v2.2.2 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/rogpeppe/go-internal v1.12.0 // indirect
-	github.com/russross/blackfriday/v2 v2.1.0 // indirect
-	github.com/sosodev/duration v1.3.1 // indirect
-	github.com/spurtcms/blocks v0.0.59
+	github.com/spurtcms/blocks v0.0.71
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/ugorji/go/codec v1.2.12 // indirect
-	github.com/urfave/cli/v2 v2.27.5 // indirect
-	github.com/xrash/smetrics v0.0.0-20240521201337-686a1a2994c1 // indirect
 	golang.org/x/arch v0.8.0 // indirect
-	golang.org/x/mod v0.29.0 // indirect
 	golang.org/x/sync v0.18.0 // indirect
 	golang.org/x/sys v0.37.0 // indirect
 	golang.org/x/text v0.31.0 // indirect
-	golang.org/x/tools v0.38.0 // indirect
 	google.golang.org/protobuf v1.36.5 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )

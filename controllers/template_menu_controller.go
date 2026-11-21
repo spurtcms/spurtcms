@@ -137,10 +137,11 @@ func MenuList(c *gin.Context) {
 		TwoAfter:     pageno + 2,
 		TwoBelow:     pageno - 2,
 		ThreeAfter:   pageno + 3,
-	}, "Searchtrue": filterflag, "webbanner": webbanner, "web": Websitedet, "gotemplatepageheader": pages, "templatedetail": templatedetail, "Count": Total_count, "Limit": limt, "csrf": csrf.GetToken(c), "title": ModuleName, "Tabmenu": TabName, "translate": translate, "Menulist": FinalMenusList, "Menu": NewMenuController(c), "linktitle": "Menus", "Paginationendcount": paginationendcount, "Previous": Previous, "Next": Next, "PageCount": PageCount, "CurrentPage": pageno, "Page": Page, "Filter": filter, "Paginationstartcount": paginationstartcount, "HeadTitle": "Menu", "Url": url})
+	}, "Searchtrue": filterflag, "webbanner": webbanner, "websitedetail": Websitedet, "gotemplatepageheader": pages, "templatedetail": templatedetail, "Count": Total_count, "Limit": limt, "csrf": csrf.GetToken(c), "title": ModuleName, "Tabmenu": TabName, "translate": translate, "Menulist": FinalMenusList, "Menu": NewMenuController(c), "linktitle": "Menus", "Paginationendcount": paginationendcount, "Previous": Previous, "Next": Next, "PageCount": PageCount, "CurrentPage": pageno, "Page": Page, "Filter": filter, "Paginationstartcount": paginationstartcount, "HeadTitle": "Menu", "Url": url})
 
 }
 
+// Content MenuItemsList
 // Content MenuItemsList
 func MenuIemsList(c *gin.Context) {
 
@@ -252,6 +253,7 @@ func MenuIemsList(c *gin.Context) {
 		pages = true
 
 	}
+	PagestructureDetails, _ := MenuConfig.GetStructuresWithPages(TenantId)
 
 	Websitedet, _ := MenuConfig.GetWebsiteById(0, TenantId)
 	templatedetail, err := MenuConfig.GetTemplateById(Websitedet.TemplateId, TenantId)
@@ -276,7 +278,7 @@ func MenuIemsList(c *gin.Context) {
 		fmt.Printf("Unable to fetch Listings List:%v", err)
 	}
 
-	c.HTML(200, "menuitems.html", gin.H{"csrf": csrf.GetToken(c), "recentPages": recentPages, "recentCategories": recentCategories, "selectedcategoryids": selectedcategoryids, "selectedlistingids": selectedlistingids, "websitedetail": Websitedet, "Entrylist": Entrylist, "pagelist": pagelist, "listinglist": listinglist, "gotemplatepageheader": pages, "templatedetail": templatedetail, "recentChannels": recentChannels, "recentCourses": recentCourses, "recentForms": recentForms, "menudetails": menudetails, "menuitemslist": newmenuitemlist, "title": ModuleName, "Tabmenu": TabName, "translate": translate, "Menu": NewMenuController(c), "linktitle": "Menus Items", "channelist": channelist, "courselist": courseslist, "Formlist": Formlist, "menuid": menuid, "Categorylist": Categorylist})
+	c.HTML(200, "menuitems.html", gin.H{"csrf": csrf.GetToken(c), "recentPages": recentPages, "recentCategories": recentCategories, "selectedcategoryids": selectedcategoryids, "selectedlistingids": selectedlistingids, "websitedetail": Websitedet, "Entrylist": Entrylist, "pagelist": pagelist, "listinglist": listinglist, "gotemplatepageheader": pages, "templatedetail": templatedetail, "recentChannels": recentChannels, "recentCourses": recentCourses, "recentForms": recentForms, "menudetails": menudetails, "menuitemslist": newmenuitemlist, "title": ModuleName, "Tabmenu": TabName, "translate": translate, "Menu": NewMenuController(c), "linktitle": "Menus Items", "channelist": channelist, "courselist": courseslist, "Formlist": Formlist, "menuid": menuid, "Categorylist": Categorylist, "structuresWithPages": PagestructureDetails})
 
 }
 
@@ -506,6 +508,8 @@ func MenuStatusChange(c *gin.Context) {
 
 	menuId, _ := strconv.Atoi(c.PostForm("id"))
 
+	fmt.Println(menuId, "menuiddd")
+
 	userid := c.GetInt("userid")
 	val, _ := strconv.Atoi(c.Request.PostFormValue("isactive"))
 
@@ -525,7 +529,7 @@ func MenuStatusChange(c *gin.Context) {
 		flg, err := MenuConfig.MenuStatusChange(menuId, val, userid, TenantId)
 
 		if err != nil {
-			ErrorLog.Printf("menu status change error: %s", err)
+			ErrorLog.Printf("menu status change error: %s", perr)
 			json.NewEncoder(c.Writer).Encode(flg)
 
 		} else {
@@ -653,32 +657,127 @@ func CreateMenuItem(c *gin.Context) {
 		urlpath = "/" + channelinfo.SlugName + "/category/" + strings.ToLower(strings.ReplaceAll(labelname, " ", "-"))
 		mtype = "categories"
 	}
-	var mainpareninfo menu.TblTemplatePages
+	// var mainpareninfo menu.TblTemplatePages
 	if mtype == "pages" {
 
 		pageinfo, err := MenuConfig.GetPageById(typeid, TenantId)
-
 		if err != nil {
-
-			fmt.Println(err)
+			fmt.Println("Error getting page:", err)
+			return
 		}
+
+		// ---------------------------------
+		// Get Structure Slug
+		// ---------------------------------
+		structureslug := ""
+
+		if pageinfo.StructureId != 0 {
+
+			structureinfo, err := MenuConfig.GetStructureDetailsBasedonId(pageinfo.StructureId)
+			if err != nil {
+				fmt.Println("Error getting structure:", err)
+			} else {
+				structureslug = strings.ToLower(
+					strings.ReplaceAll(structureinfo.StructureSlug, " ", "-"),
+				)
+			}
+		}
+
+		// Current page slug
+		currentslug := strings.ToLower(
+			strings.ReplaceAll(slugname, " ", "-"),
+		)
+
+		// ---------------------------------
+		// Build URL
+		// ---------------------------------
 
 		if pageinfo.ParentId != 0 {
 
-			parentinfo, _ := MenuConfig.GetPageById(pageinfo.ParentId, TenantId)
+			// Get direct parent
+			parentinfo, err := MenuConfig.GetPageById(
+				pageinfo.ParentId,
+				TenantId,
+			)
+
+			if err != nil {
+				fmt.Println("Error getting parent:", err)
+				return
+			}
+
+			parentSlug := strings.ToLower(
+				strings.ReplaceAll(parentinfo.Slug, " ", "-"),
+			)
+
+			// ---------------------------------
+			// Check Parent's Parent
+			// ---------------------------------
 
 			if parentinfo.ParentId != 0 {
 
-				mainpareninfo, _ = MenuConfig.GetPageById(parentinfo.ParentId, TenantId)
+				// Get main parent
+				mainparentinfo, err := MenuConfig.GetPageById(
+					parentinfo.ParentId,
+					TenantId,
+				)
 
-				urlpath = "/" + mainpareninfo.Slug + "/" + parentinfo.Slug + "/" + strings.ToLower(strings.ReplaceAll(slugname, " ", "-"))
+				if err != nil {
+					fmt.Println("Error getting main parent:", err)
+					return
+				}
+
+				mainParentSlug := strings.ToLower(
+					strings.ReplaceAll(mainparentinfo.Slug, " ", "-"),
+				)
+
+				// Structure / Main Parent / Parent / Current Page
+				if structureslug != "" {
+
+					urlpath = "/" +
+						structureslug + "/" +
+						mainParentSlug + "/" +
+						parentSlug + "/" +
+						currentslug
+
+				} else {
+
+					urlpath = "/" +
+						mainParentSlug + "/" +
+						parentSlug + "/" +
+						currentslug
+				}
+
 			} else {
 
-				urlpath = "/" + parentinfo.Slug + "/" + strings.ToLower(strings.ReplaceAll(slugname, " ", "-"))
+				// Structure / Parent / Current Page
+				if structureslug != "" {
+
+					urlpath = "/" +
+						structureslug + "/" +
+						parentSlug + "/" +
+						currentslug
+
+				} else {
+
+					urlpath = "/" +
+						parentSlug + "/" +
+						currentslug
+				}
 			}
+
 		} else {
 
-			urlpath = "/" + strings.ToLower(strings.ReplaceAll(slugname, " ", "-"))
+			// Structure / Current Page
+			if structureslug != "" {
+
+				urlpath = "/" +
+					structureslug + "/" +
+					currentslug
+
+			} else {
+
+				urlpath = "/" + currentslug
+			}
 		}
 
 		mtype = "pages"
@@ -742,7 +841,7 @@ func UpdateMenuItem(c *gin.Context) {
 
 	urlpath := c.PostForm("urlpath")
 
-	menugroup := c.PostForm("menu_group")
+	menugroup := c.PostForm("parentmenu_grouptype")
 
 	seperatewindow := c.PostForm("separatewindow")
 	fmt.Println(seperatewindow, "seperatewindowskbs")
@@ -956,6 +1055,8 @@ func UpdateMenuitemOrder(c *gin.Context) {
 	if err != nil {
 		fmt.Println(err)
 	}
+
+	fmt.Println("orderDataaa", orderData)
 
 	userid := c.GetInt("userid")
 

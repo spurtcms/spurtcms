@@ -704,8 +704,11 @@ type TblTemplates struct {
 	SlugName         string    `gorm:"type:varchar(255)"`
 }
 type TblBlocks struct {
-	Id               int       `gorm:"primaryKey;auto_increment"`
-	Title            string    `gorm:"type:varchar(255)"`
+	Id       int    `gorm:"primaryKey;auto_increment"`
+	Title    string `gorm:"type:varchar(255)"`
+	BlockUrl string `gorm:"type:varchar(255)"`
+	Domain   string `gorm:"type:varchar(255)"`
+
 	SlugName         string    `gorm:"type:varchar(255)"`
 	ChannelSlugname  string    `gorm:"type:varchar(255)"` // ✅ Added
 	BlockDescription string    `gorm:"type:LONGTEXT"`
@@ -724,6 +727,7 @@ type TblBlocks struct {
 	DeletedBy        int       `gorm:"type:int;DEFAULT:NULL"`
 	IsDeleted        int       `gorm:"type:int;DEFAULT:0"`
 	ChannelId        string    `gorm:"type:varchar(255)"` // ✅ Added
+	TemplateName     string    `gorm:"type:varchar(255)"`
 }
 
 type TblBlockTags struct {

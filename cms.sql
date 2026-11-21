@@ -183,9 +183,13 @@ INSERT INTO tbl_modules(id, module_name, is_active, created_by, created_on, defa
 
 INSERT INTO tbl_modules(id, module_name, is_active, created_by, created_on, default_module, parent_id, assign_permission, icon_path, description, order_index, menu_type,full_access_permission,group_flg) VALUES(58, 'Pages', 1, 1, '2026-03-30 12:13:12', 0, 57, 0, '/public/img/pages-theme.svg', 'New Pages Menu integration', 59, 'tab',1,0);
 
-INSERT INTO tbl_modules(id, module_name, is_active, created_by, created_on, default_module, parent_id, assign_permission, icon_path, description, order_index, menu_type,full_access_permission,group_flg) VALUES(59, 'SEO', 1, 1, '2026-03-30 12:13:12', 0, 0, 0, '/public/img/seo-theme.svg', 'New SEO Menu integration', 62, 'left',1,0);
+INSERT INTO tbl_modules(id, module_name, is_active, created_by, created_on, default_module, parent_id, assign_permission, icon_path, description, order_index, menu_type,full_access_permission,group_flg) VALUES(59, 'SEO', 1, 1, '2026-03-30 12:13:12', 0, 0, 0, '/public/img/seo-theme.svg', 'New SEO Menu integration', 61, 'left',1,0);
 
-INSERT INTO tbl_modules(id, module_name, is_active, created_by, created_on, default_module, parent_id, assign_permission, icon_path, description, order_index, menu_type,full_access_permission,group_flg) VALUES(60, 'SEO', 1, 1, '2026-03-30 12:13:12', 0, 59, 0, '/public/img/menu-theme.svg', 'New SEO Menu integration', 63, 'tab',1,0);
+INSERT INTO tbl_modules(id, module_name, is_active, created_by, created_on, default_module, parent_id, assign_permission, icon_path, description, order_index, menu_type,full_access_permission,group_flg) VALUES(60, 'SEO', 1, 1, '2026-03-30 12:13:12', 0, 59, 0, '/public/img/menu-theme.svg', 'New SEO Menu integration', 62, 'tab',1,0);
+
+UPDATE tbl_modules SET order_index = 61 WHERE id = 59 AND module_name = 'SEO'
+
+UPDATE tbl_modules SET order_index = 62 WHERE id = 60 AND module_name = 'SEO'
 
 INSERT INTO tbl_modules(id, module_name, is_active, created_by, created_on, default_module, parent_id, assign_permission, icon_path, description, order_index, menu_type,full_access_permission,group_flg) VALUES(61, 'Menu', 1, 1, '2026-03-30 12:13:12', 0, 0, 0, '/public/img/seo-theme.svg', 'New  Menu integration', 60, 'left',1,0);
 
@@ -354,3 +358,31 @@ INSERT INTO tbl_websites(id,name,channel_names,template_id,tenant_id,is_deleted,
 INSERT INTO tbl_menus(id,name,menu_title,description,slug_name, status,parent_id,tenant_id,created_on,created_by,is_deleted,website_id)VALUES(1,'Headers','Headers','The primary menu at the top of a webpage, guiding users to major site sections','headers',1,0,'1','current_time', 1,0,1)
 INSERT INTO tbl_menus(id,name,menu_title,description,slug_name, status,parent_id,tenant_id,created_on,created_by,is_deleted,website_id)VALUES(2,'Aside','Aside','Aside Menu','aside',1,0,'1','current_time', 1,0,1)
 INSERT INTO tbl_menus(id,name,menu_title,description,slug_name, status,parent_id,tenant_id,created_on,created_by,is_deleted,website_id)VALUES(3,'Footers','Footers','Footer Menu','Footers',1,0,'1','current_time', 1,0,1)
+
+
+-- ==== channels add in tbl_channels table
+INSERT INTO tbl_channels(id,channel_name, slug_name, field_group_id, is_active, is_deleted, created_on, created_by,channel_description,channel_type,image_path,tenant_id) VALUES (1,'Blog', 'blog', 0, 1, 0, 'current_time', 1, 'Showcases blog posts as Entries, grouped into categories like Lifestyle, Technology, or Travel. Each blog uChannel for blog templatesses a Blog Template for engaging and readable layouts.','mychannels','/public/img/blog.svg',1);
+
+INSERT INTO tbl_channels(id,channel_name, slug_name, field_group_id, is_active, is_deleted, created_on, created_by,channel_description,channel_type,image_path,tenant_id) VALUES (2,'Knowledge base', 'knowledge_base', 0, 1, 0, 'current_time', 1, 'Centralizes informative content and resources as Entries. Each entry will go into categories like Tutorials, Guides, or Best Practices for easy reference. Each entry is mapped to a Knowledge Template, ensuring clarity and a professional layout for readers.','mychannels','/public/img/knowledge-base-bg.svg',1);
+
+INSERT INTO tbl_channels(id,channel_name, slug_name, field_group_id, is_active, is_deleted, created_on, created_by,channel_description,channel_type,image_path,tenant_id) VALUES (3,'News', 'news', 0, 1, 0, 'current_time', 1, 'Organizes and presents news articles as Entries. News articles can be grouped into categories like Politics, Sports, or Technology for effortless browsing. Each article is linked to a News Template, providing an engaging display with headlines, images, and detailed content.','mychannels','/public/img/news-bg.svg',1);
+
+INSERT INTO tbl_channels(id,channel_name, slug_name, field_group_id, is_active, is_deleted, created_on, created_by,channel_description,channel_type,image_path,tenant_id) VALUES (4,'General', 'generals', 0, 1, 0, 'current_time', 1, 'A general channel designed for managing and organizing a wide range of content efficiently. It serves as a centralized space where users can create, edit, and maintain various types of information without restriction. This channel helps streamline content workflows, making it easier to categorize and access data as needed. It is ideal for handling miscellaneous or non-specific content that does not fall under specialized categories..','mychannels','/public/img/Generals.png',1);
+
+INSERT INTO tbl_channels(id,channel_name, slug_name, field_group_id, is_active, is_deleted, created_on, created_by,channel_description,channel_type,image_path,tenant_id) VALUES (5,'Documents', 'documents', 0, 1, 0, 'current_time', 1, 'A channel dedicated to managing and organizing documents in a structured and efficient manner. It allows users to upload, store, and categorize various types of documents for easy access and retrieval. This channel helps maintain consistency and order, making it simpler to manage large volumes of files. It is especially useful for keeping important documents organized, searchable, and readily available when needed.','mychannels','/public/img/Documents.png',1);
+
+
+-- =========== integration add in tbl_integrations
+
+
+INSERT INTO tbl_integrations (id, credentials, integration_type, is_active, is_deleted, created_by, created_on,tenant_id) VALUES (1, '{"gateway_name":"PayPal","gateway_desc":"A trusted global payment system for sending, receiving, and managing money.","cover_image":"/public/img/paypal.svg"}',  'Payment', 1, 0, 1, CURRENT_TIMESTAMP,'1');
+
+INSERT INTO tbl_integrations (id, credentials, integration_type, is_active, is_deleted, created_by, created_on,tenant_id) VALUES (2, '{"gateway_name":"Stripe","gateway_desc":"A powerful financial platform enabling online and in-person transactions.","cover_image":"/public/img/stripe.svg"}', 'Payment', 1, 0, 1, CURRENT_TIMESTAMP,'1');
+
+INSERT INTO tbl_integrations (id, credentials, integration_type, is_active, is_deleted, created_by, created_on,tenant_id) VALUES (3,  '{"gateway_name":"AWS","gateway_desc":"Connect and manage your files stored on Amazon S3. This cloud storage solution offers high durability, availability, and scalability for all your media needs.","bucket_name":"","region":"","access_key":"","secret_key":"","cover_image":"/public/img/cms-setting3.svg"}', 'Storage', 1, 0, 1, CURRENT_TIMESTAMP,'1');
+
+INSERT INTO tbl_integrations (id, credentials, integration_type, is_active, is_deleted, created_by, created_on,tenant_id) VALUES (4, '{"gateway_name":"Recaptcha","gateway_desc":"Allow users to manage, configure site key and secret key, enable/disable, and monitor status directly from the card with a simple and consistent setup flow.","cover_image":"/public/img/Captcha.svg"}',  'Recaptcha', 1, 0, 1, CURRENT_TIMESTAMP,'1');
+
+-- page structure
+
+INSERT INTO tbl_structures(id,structure_name,structure_slug,structure_description,tenant_id,created_by,is_deleted,modified_by,created_on)VALUES (0,'Default','default','Here You can add default pages','1','1',0,'1',NOW());

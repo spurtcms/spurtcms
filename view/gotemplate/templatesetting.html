@@ -72,12 +72,20 @@
             </a>
         </li>
         <!--  -->
-        <li class="" role="presentation">
+        <!-- <li class="" role="presentation">
              <a href="/admin/website/seo" 
                class="max-sm:text-sm max-sm:leading-normal text-base font-normal leading-[20px] text-[#757575] [&.active]:text-[#10A37F] border-b-[2px] border-solid border-transparent [&.active]:!border-[#10A37F] p-[4px_8px_16px_8px] max-md:p-[4px_8px_16px_8px] {{if eq .tabactive `data`}}active{{end}}">
               Seo 
             </a>
-    </ul>
+    </ul> -->
+
+    <li class="" role="presentation">
+        <!-- /admin/browsetheme/datasetting/{{.templateid}} -->
+        <a href="/admin/browsetheme/blocksetting/{{.templateid}}"
+           class="max-sm:text-sm max-sm:leading-normal text-base font-normal leading-[20px] text-[#757575] [&.active]:text-[#10A37F] border-b-[2px] border-solid border-transparent [&.active]:!border-[#10A37F] p-[4px_8px_16px_8px] max-md:p-[4px_8px_16px_8px] {{if eq .tabactive `data`}}active{{end}}">
+           Blocks
+        </a>
+    </li>
 </div>
 </div>
 </div>

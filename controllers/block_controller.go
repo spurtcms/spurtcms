@@ -413,6 +413,7 @@ func CreateBlock(c *gin.Context) {
 		premium, _ = strconv.Atoi(c.PostForm("premiumvalue"))
 		chennelname := c.PostForm("chennelname")
 		channelids := c.PostForm("channelids")
+		templatename := c.PostForm("templatename")
 
 		// chID := ChannelConfig.GetChannal(chennelname, TenantId)
 
@@ -452,13 +453,23 @@ func CreateBlock(c *gin.Context) {
 			IsActive:     1,
 			ChannelName:  chennelname,
 			ChannelId:    channelids,
+			TemplateName: templatename,
 		}
 
 		createblock, err := BlockConfig.CreateBlock(BlockCreate)
 
 		if err != nil {
-			log.Println("collection list", err)
+			ErrorLog.Printf("create block error: %s", err)
 		}
+
+		// blocks v0.0.71 swallows the GORM insert error and returns a zero-value
+		// struct on failure, so a missing ID is the only reliable failure signal.
+		if createblock.Id == 0 {
+			ErrorLog.Printf("create block failed: no block id returned (title=%q template=%q)", c.PostForm("title"), templatename)
+			c.JSON(500, gin.H{"Error": "Failed to create block"})
+			return
+		}
+
 		collection := blocks.CreateCollection{
 			UserId:   createblock.CreatedBy,
 			BlockId:  createblock.Id,

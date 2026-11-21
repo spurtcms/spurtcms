@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"mime"
 	"mime/multipart"
+	"net/http"
 	"os"
 	"path"
 	"spurt-cms/models"
@@ -198,6 +200,36 @@ func ListS3Bucket() (res *s3.ListObjectsV2Output, err error) {
 
 	return resp, nil
 }
+
+// new version added for the block list in browse themes
+func UploadImageToS3(fileName string, filePath string, imageBytes []byte) error {
+
+
+	sess := CreateS3Sess()
+
+	uploader := s3manager.NewUploader(sess)
+
+	contentType := http.DetectContentType(imageBytes)
+
+	if contentType == "application/octet-stream" {
+		contentType = mime.TypeByExtension(path.Ext(fileName))
+	}
+
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+
+
+	_, err := uploader.Upload(&s3manager.UploadInput{
+		Bucket:      aws.String(AWSBUCKET),
+		Key:         aws.String(filePath), // production/file.jpg
+		Body:        bytes.NewReader(imageBytes),
+		ContentType: aws.String(contentType),
+	})
+
+	return err
+}
+
 
 /*upload files from s3 */
 func UploadFileS3(file multipart.File, fileHeader *multipart.FileHeader, filePath string) error {

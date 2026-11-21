@@ -228,6 +228,14 @@ func SetupRoutes() *gin.Engine {
 
 	// Bt.GET("/datasetting/:template", controllers.DataSettinng)
 
+	// browse theme block list 
+
+	Bt.POST("/blocksetting/:template/create", controllers.CreateBlockbrowser)
+	Bt.GET("/blocksetting/:template/edit", controllers.EditBlockbrowser)
+	Bt.POST("/blocksetting/:template/update", controllers.UpdateBlockbrowser)
+	Bt.POST("/blocksetting/:template/delete", controllers.DeleteBlockbrowser)
+	Bt.GET("/blocksetting/:template", controllers.Blocksetting)
+
 	// AI assistance
 
 	AI := C.Group("/aiassistance")
@@ -327,7 +335,7 @@ func SetupRoutes() *gin.Engine {
 
 	CH.GET("/channeltype", controllers.ChannelType)
 
-	CH.GET("/defaultchannels", controllers.DefaultChannelList)
+	// CH.GET("/defaultchannels", controllers.DefaultChannelList)
 
 	CH.GET("/addtomycollection/:id", controllers.AddChannelTomyCollection)
 
@@ -816,7 +824,7 @@ func SetupRoutes() *gin.Engine {
 
 	PI.GET("/", controllers.PaymentIntgrationList)
 
-	PI.GET("/master", controllers.MasterIntegrationList)
+	// PI.GET("/master", controllers.MasterIntegrationList)
 
 	PI.GET("/addcollection", controllers.AddIntegrationToCollection)
 
@@ -901,6 +909,33 @@ func SetupRoutes() *gin.Engine {
 	Wp.POST("/updatepagesorder", controllers.UpdatePagesOrder)
 
 	Wp.GET("/clone/:id", controllers.ClonePage)
+
+			// page structure
+
+	Wp.POST("/savepagestructure",controllers.SavePageStructure)
+
+	Wp.POST("/editstructure",controllers.EditStructure)
+
+	Wp.GET("/deletestructure/:id",controllers.DeleteStructure)
+
+	Wp.GET("/:structure", controllers.PagestructureDetails)
+
+	Wp.GET("/:structure/*path",controllers.PageDetails)
+
+	
+
+	Wp.POST("/movepage",controllers.MovePage)
+
+
+	// page group
+
+	Wp.POST("/savepagegroup",controllers.CreatePageGroup)
+
+	Wp.POST("/editpagegroup",controllers.EditPageGroup)
+
+	Wp.GET("/deletepagegroup",controllers.DeletePagegroup)
+
+	Wp.POST("/checkpagegroupduplicateslug",controllers.CheckPageGroupDuplicateSlug)
 
 	Ww := We.Group("/widgets")
 

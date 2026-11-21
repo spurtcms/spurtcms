@@ -36,7 +36,7 @@ $(document).ready(function () {
     let cropper;
 
 
-    if (window.location.href.indexOf("myprofile") != -1 || window.location.href.indexOf("users") != -1 || window.location.href.indexOf("user") != -1 || window.location.href.indexOf("customer") != -1 || window.location.href.indexOf("general-settings/") != -1 || window.location.href.indexOf("languages/") != -1 || window.location.href.indexOf("entries") != -1 || window.location.href.indexOf("categories") != -1 || window.location.href.indexOf("courses") != -1 || window.location.href.indexOf("listing") != -1 || window.location.href.indexOf("pages") != -1 || window.location.href.indexOf("cta") != -1) {
+    if (window.location.href.indexOf("myprofile") != -1 || window.location.href.indexOf("users") != -1 || window.location.href.indexOf("user") != -1 || window.location.href.indexOf("customer") != -1 || window.location.href.indexOf("general-settings/") != -1 || window.location.href.indexOf("languages/") != -1 || window.location.href.indexOf("entries") != -1 || window.location.href.indexOf("categories") != -1 || window.location.href.indexOf("courses") != -1 || window.location.href.indexOf("listing") != -1 || window.location.href.indexOf("pages") != -1 || window.location.href.indexOf("cta") != -1 || window.location.href.indexOf("blocksetting") != -1 || window.location.href.indexOf("blocks") != -1) {
 
         // console.log("test");
 
@@ -120,7 +120,7 @@ $(document).ready(function () {
 
                 $('#imageSpace').removeClass('croppie-container').empty().show()
 
-                if (window.location.href.indexOf("myprofile") != -1 || window.location.href.indexOf("users") != -1 || window.location.href.indexOf("user") != -1 || window.location.href.indexOf("customer") != -1 || window.location.href.indexOf("general-settings/") != -1 || window.location.href.indexOf("languages/") != -1 || window.location.href.indexOf("entries") != -1 || window.location.href.indexOf("categories") != -1 || window.location.href.indexOf("courses") != -1 || window.location.href.indexOf("listing") != -1 || window.location.href.indexOf("pages") != -1 || window.location.href.indexOf("cta") != -1) {
+                if (window.location.href.indexOf("myprofile") != -1 || window.location.href.indexOf("users") != -1 || window.location.href.indexOf("user") != -1 || window.location.href.indexOf("customer") != -1 || window.location.href.indexOf("general-settings/") != -1 || window.location.href.indexOf("languages/") != -1 || window.location.href.indexOf("entries") != -1 || window.location.href.indexOf("categories") != -1 || window.location.href.indexOf("courses") != -1 || window.location.href.indexOf("listing") != -1 || window.location.href.indexOf("pages") != -1 || window.location.href.indexOf("cta") != -1 || window.location.href.indexOf("blocksetting") != -1 || window.location.href.indexOf("blocks") != -1) {
                     // console.log("F2");
 
                     if (window.location.href.indexOf("myprofile") != -1) {
@@ -219,6 +219,17 @@ $(document).ready(function () {
                         $('.mainsection').hide()
                         $('#createModal').modal('hide')
                         $('body').css("overflow", "visible")
+                    } else if (window.location.href.indexOf("blocksetting") != -1 || window.location.href.indexOf("blocks") != -1) {
+
+                        // Blocks use the same cover-image cropper as pages / channel entries
+                        $("#prof-crop").attr('data-id', '8')
+
+                        $('#cricleCropper-head').text('Crop Block Image')
+                        $('.CropperSection').removeClass('hidden')
+                        $('.mainsection').hide()
+                        $('#createModal').modal('hide')
+                        $('body').css("overflow", "visible")
+
                     } else if (window.location.href.indexOf("cta") != -1) {
                         $("#prof-crop").attr('data-id', '12')
 
@@ -325,7 +336,7 @@ $(document).ready(function () {
             } else {
 
 
-                if (window.location.href.indexOf("myprofile") != -1 || window.location.href.indexOf("users") != -1 || window.location.href.indexOf("user") != -1 || window.location.href.indexOf("customer") != -1 || window.location.href.indexOf("general-settings/") != -1 || window.location.href.indexOf("blocks") != -1 || window.location.href.indexOf("categories") != -1 || window.location.href.indexOf("languages/") != -1 || window.location.href.indexOf("courses") != -1 || window.location.href.indexOf("listing") != -1 || window.location.href.indexOf("pages") != -1 || window.location.href.indexOf("cta") != -1) {
+                if (window.location.href.indexOf("myprofile") != -1 || window.location.href.indexOf("users") != -1 || window.location.href.indexOf("user") != -1 || window.location.href.indexOf("customer") != -1 || window.location.href.indexOf("general-settings/") != -1 || window.location.href.indexOf("blocks") != -1 || window.location.href.indexOf("categories") != -1 || window.location.href.indexOf("languages/") != -1 || window.location.href.indexOf("courses") != -1 || window.location.href.indexOf("listing") != -1 || window.location.href.indexOf("pages") != -1 || window.location.href.indexOf("cta") != -1 || window.location.href.indexOf("blocksetting") != -1) {
 
                     $("#myfile-error").removeClass('hidden')
 

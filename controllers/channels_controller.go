@@ -3,7 +3,6 @@ package controllers
 import (
 	"encoding/json"
 	"fmt"
-	"html/template"
 	"io"
 	"log"
 	"net/http"
@@ -283,78 +282,79 @@ func ChannelList(c *gin.Context) {
 	}, "channelbanner": channelBannervalue, "Menu": menu, "csrf": csrf.GetToken(c), "channel": Finalchannelslist, "Searchtrue": filterflag, "count": channelcount, "HeadTitle": translate.Channell.Channels, "filter": keyword, "translate": translate, "Channelsmenu": true, "Cmsmenu": true, "title": ModuleName, "Tabmenu": TabName, "linktitle": ModuleName, "Paginationendcount": paginationendcount, "Previous": Previous, "Next": Next, "PageCount": PageCount, "CurrentPage": pageno, "Page": Page, "Paginationstartcount": paginationstartcount, "Limit": limt})
 
 }
-func DefaultChannelList(c *gin.Context) {
 
-	var (
-		limt   int
-		offset int
-	)
+// func DefaultChannelList(c *gin.Context) {
 
-	// get data from html form data
-	limit := c.Query("limit")
-	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
-	pageno, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+// 	var (
+// 		limt   int
+// 		offset int
+// 	)
 
-	var filterflag bool
-	if keyword != "" {
-		filterflag = true
-	} else {
-		filterflag = false
-	}
+// 	// get data from html form data
+// 	limit := c.Query("limit")
+// 	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
+// 	pageno, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 
-	if limit == "" {
-		limt = Limit
-	} else {
-		limt, _ = strconv.Atoi(limit)
-	}
+// 	var filterflag bool
+// 	if keyword != "" {
+// 		filterflag = true
+// 	} else {
+// 		filterflag = false
+// 	}
 
-	if pageno != 0 {
-		offset = (pageno - 1) * limt
-	}
+// 	if limit == "" {
+// 		limt = Limit
+// 	} else {
+// 		limt, _ = strconv.Atoi(limit)
+// 	}
 
-	permisison, perr := NewAuth.IsGranted("Channels", auth.CRUD, TenantId)
-	if perr != nil {
-		ErrorLog.Printf("channellist authorization error: %s", perr)
-	}
+// 	if pageno != 0 {
+// 		offset = (pageno - 1) * limt
+// 	}
 
-	if !permisison { //check permission if permission false redirect to 403 page
-		c.Redirect(301, "/403-page")
-		return
-	}
-	channelBannervalue, _ := c.Cookie("channelbanner")
+// 	permisison, perr := NewAuth.IsGranted("Channels", auth.CRUD, TenantId)
+// 	if perr != nil {
+// 		ErrorLog.Printf("channellist authorization error: %s", perr)
+// 	}
 
-	if channelBannervalue == "" {
+// 	if !permisison { //check permission if permission false redirect to 403 page
+// 		c.Redirect(301, "/403-page")
+// 		return
+// 	}
+// 	channelBannervalue, _ := c.Cookie("channelbanner")
 
-		channelBannervalue = "true"
-	}
-	ChannelConfig.DataAccess = c.GetInt("dataaccess")
-	ChannelConfig.Userid = c.GetInt("userid")
+// 	if channelBannervalue == "" {
 
-	endurl := os.Getenv("MASTER_CHANNELS_ENDPOINTURL")
+// 		channelBannervalue = "true"
+// 	}
+// 	ChannelConfig.DataAccess = c.GetInt("dataaccess")
+// 	ChannelConfig.Userid = c.GetInt("userid")
 
-	responseData, err := ChannelConfig.DefaultChannelList(endurl, Limit, offset, chn.Filter{Keyword: keyword})
+// 	endurl := os.Getenv("MASTER_CHANNELS_ENDPOINTURL")
 
-	var paginationendcount = responseData.BlockCount + offset
-	paginationstartcount := offset + 1
-	Previous, Next, PageCount, Page := Pagination(pageno, int(responseData.BlockCount), limt)
-	menu := NewMenuController(c)
-	ModuleName, TabName, _ := ModuleRouteName(c)
-	translate, _ := TranslateHandler(c)
+// 	responseData, err := ChannelConfig.DefaultChannelList(endurl, Limit, offset, chn.Filter{Keyword: keyword})
 
-	if err != nil {
-		fmt.Printf("blocklist getting storagetype error: %s", err)
-	}
+// 	var paginationendcount = responseData.BlockCount + offset
+// 	paginationstartcount := offset + 1
+// 	Previous, Next, PageCount, Page := Pagination(pageno, int(responseData.BlockCount), limt)
+// 	menu := NewMenuController(c)
+// 	ModuleName, TabName, _ := ModuleRouteName(c)
+// 	translate, _ := TranslateHandler(c)
 
-	c.HTML(200, "defaultchannel.html", gin.H{"Pagination": PaginationData{
-		NextPage:     pageno + 1,
-		PreviousPage: pageno - 1,
-		TotalPages:   PageCount,
-		TwoAfter:     pageno + 2,
-		TwoBelow:     pageno - 2,
-		ThreeAfter:   pageno + 3,
-	}, "channelbanner": channelBannervalue, "Menu": menu, "csrf": csrf.GetToken(c), "channel": template.HTML(responseData.Channelliststring), "Searchtrue": filterflag, "count": responseData.BlockCount, "HeadTitle": translate.Channell.Channels, "filter": keyword, "translate": translate, "Channelsmenu": true, "Cmsmenu": true, "title": ModuleName, "Tabmenu": TabName, "linktitle": ModuleName, "Paginationendcount": paginationendcount, "Previous": Previous, "Next": Next, "PageCount": PageCount, "CurrentPage": pageno, "Page": Page, "Paginationstartcount": paginationstartcount, "Limit": limt})
+// 	if err != nil {
+// 		fmt.Printf("blocklist getting storagetype error: %s", err)
+// 	}
 
-}
+// 	c.HTML(200, "defaultchannel.html", gin.H{"Pagination": PaginationData{
+// 		NextPage:     pageno + 1,
+// 		PreviousPage: pageno - 1,
+// 		TotalPages:   PageCount,
+// 		TwoAfter:     pageno + 2,
+// 		TwoBelow:     pageno - 2,
+// 		ThreeAfter:   pageno + 3,
+// 	}, "channelbanner": channelBannervalue, "Menu": menu, "csrf": csrf.GetToken(c), "channel": template.HTML(responseData.Channelliststring), "Searchtrue": filterflag, "count": responseData.BlockCount, "HeadTitle": translate.Channell.Channels, "filter": keyword, "translate": translate, "Channelsmenu": true, "Cmsmenu": true, "title": ModuleName, "Tabmenu": TabName, "linktitle": ModuleName, "Paginationendcount": paginationendcount, "Previous": Previous, "Next": Next, "PageCount": PageCount, "CurrentPage": pageno, "Page": Page, "Paginationstartcount": paginationstartcount, "Limit": limt})
+
+// }
 
 /*Create Channel*/
 func CreateChannelPage(c *gin.Context) {
